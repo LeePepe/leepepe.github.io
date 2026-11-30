@@ -77,6 +77,15 @@ LINK_MAP = {
     "swiftui-26-tabview-sidebar-splitview.md": "/learn/swiftui-26-tabview-sidebar-splitview/",
     "concepts/swiftui-26-tabview-sidebar-splitview.md": "/learn/swiftui-26-tabview-sidebar-splitview/",
     "../concepts/swiftui-26-tabview-sidebar-splitview.md": "/learn/swiftui-26-tabview-sidebar-splitview/",
+    "css-content-visibility-virtualization-contract.md": "/learn/css-content-visibility-virtualization-contract/",
+    "concepts/css-content-visibility-virtualization-contract.md": "/learn/css-content-visibility-virtualization-contract/",
+    "../concepts/css-content-visibility-virtualization-contract.md": "/learn/css-content-visibility-virtualization-contract/",
+    "session-rpe-training-load-contract.md": "/learn/session-rpe-training-load-contract/",
+    "concepts/session-rpe-training-load-contract.md": "/learn/session-rpe-training-load-contract/",
+    "../concepts/session-rpe-training-load-contract.md": "/learn/session-rpe-training-load-contract/",
+    "swiftui-sensory-feedback-state-contract.md": "/learn/swiftui-sensory-feedback-state-contract/",
+    "concepts/swiftui-sensory-feedback-state-contract.md": "/learn/swiftui-sensory-feedback-state-contract/",
+    "../concepts/swiftui-sensory-feedback-state-contract.md": "/learn/swiftui-sensory-feedback-state-contract/",
 }
 
 LEARN_ARTICLES: list[dict[str, Any]] = [
@@ -342,6 +351,45 @@ LEARN_ARTICLES: list[dict[str, Any]] = [
         "teaser": "效率把完成一次服务的资源成本压低后，需求不一定停在原来的数量；如果新增使用超过节省量，就会出现反弹，极端时总消耗反而上升。",
         "sources": ["concepts/jevons-paradox-energy-rebound.md"],
         "tags": ["Jevons悖论", "能源效率", "反弹效应"],
+    },
+    {
+        "num": "21",
+        "slug": "css-content-visibility-virtualization-contract",
+        "aliases": [],
+        "category": "工程与设计",
+        "title": "CSS content-visibility：用渲染跳过给长页面做渐进式虚拟化",
+        "short_title": "CSS content-visibility 渐进式虚拟化",
+        "reading_time": "阅读约 5 分钟",
+        "updated": "2026-11-29",
+        "teaser": "长页面不一定要先做 JavaScript 虚拟列表：content-visibility: auto 会让浏览器跳过视口外内容的 layout/paint，但仍把内容留在 DOM 与无障碍树里；搭配 contain-intrinsic-size: auto 500px 可用一个约 500px 的占位高度降低首屏与滚动时的布局成本。",
+        "sources": ["concepts/css-content-visibility-virtualization-contract.md"],
+        "tags": ["CSS", "渲染性能", "无障碍"],
+    },
+    {
+        "num": "22",
+        "slug": "session-rpe-training-load-contract",
+        "aliases": [],
+        "category": "科学健康与生活",
+        "title": "Session-RPE 训练负荷：用一次主观评分捕捉非稳态运动的内部成本",
+        "short_title": "Session-RPE 主观训练负荷模型",
+        "reading_time": "阅读约 5 分钟",
+        "updated": "2026-11-29",
+        "teaser": "训练负荷不必先拥有心率带：Foster 的 session-RPE 方法用训练结束约 30 分钟后的全局用力评分乘以训练分钟数，得到可比较的内部负荷；一节 60 分钟、RPE 5 的训练就是 5 × 60 = 300 AU，但 AU 是追踪用单位，不是生理真值。",
+        "sources": ["concepts/session-rpe-training-load-contract.md"],
+        "tags": ["训练负荷", "session-RPE", "运动建模"],
+    },
+    {
+        "num": "23",
+        "slug": "swiftui-sensory-feedback-state-contract",
+        "aliases": [],
+        "category": "专项编程与评测",
+        "title": "SwiftUI sensoryFeedback：让触觉成为状态迁移的副作用，而不是按钮噪声",
+        "short_title": "SwiftUI sensoryFeedback 状态迁移触觉",
+        "reading_time": "阅读约 5 分钟",
+        "updated": "2026-11-29",
+        "teaser": ".sensoryFeedback 不是“点击按钮就震一下”的命令，而是监听一个 Equatable trigger 的变化并在 SwiftUI 更新后播放反馈；把 trigger 绑到业务状态迁移，才能避免重绘、重复赋值或异步回调造成重复触觉。",
+        "sources": ["concepts/swiftui-sensory-feedback-state-contract.md"],
+        "tags": ["SwiftUI", "触觉反馈", "状态机"],
     },
 ]
 
@@ -887,7 +935,7 @@ def format_inline(text: str) -> str:
         label_html = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", label_raw)
         return f'<a href="{html.escape(mapped_url, quote=True)}">{label_html}</a>'
 
-    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", replace_link, text)
+    text = re.sub(r"\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)", replace_link, text)
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"<em>\1</em>", text)
 

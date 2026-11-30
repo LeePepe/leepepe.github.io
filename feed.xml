@@ -5,11 +5,41 @@
   <link href="https://leepepe.github.io/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://leepepe.github.io/" rel="alternate" type="text/html"/>
   <id>https://leepepe.github.io/</id>
-  <updated>2026-11-22T08:00:00+08:00</updated>
+  <updated>2026-11-29T08:00:00+08:00</updated>
   <author>
     <name>Lee Pepe</name>
     <email>1105208297@qq.com</email>
   </author>
+  <entry>
+    <title>CSS content-visibility：用渲染跳过给长页面做渐进式虚拟化</title>
+    <link href="https://leepepe.github.io/learn/css-content-visibility-virtualization-contract/" rel="alternate" type="text/html"/>
+    <id>https://leepepe.github.io/learn/css-content-visibility-virtualization-contract/</id>
+    <published>2026-11-29T08:00:00+08:00</published>
+    <updated>2026-11-29T08:00:00+08:00</updated>
+    <author><name>Lee Pepe</name></author>
+    <category term="CSS"/><category term="渲染性能"/><category term="无障碍"/>
+    <summary type="html">长页面不一定要先做 JavaScript 虚拟列表：content-visibility: auto 会让浏览器跳过视口外内容的 layout/paint，但仍把内容留在 DOM 与无障碍树里；搭配 contain-intrinsic-size: auto 500px 可用一个约 500px 的占位高度降低首屏与滚动时的布局成本。</summary>
+  </entry>
+  <entry>
+    <title>Session-RPE 训练负荷：用一次主观评分捕捉非稳态运动的内部成本</title>
+    <link href="https://leepepe.github.io/learn/session-rpe-training-load-contract/" rel="alternate" type="text/html"/>
+    <id>https://leepepe.github.io/learn/session-rpe-training-load-contract/</id>
+    <published>2026-11-29T08:00:00+08:00</published>
+    <updated>2026-11-29T08:00:00+08:00</updated>
+    <author><name>Lee Pepe</name></author>
+    <category term="训练负荷"/><category term="session-RPE"/><category term="运动建模"/>
+    <summary type="html">训练负荷不必先拥有心率带：Foster 的 session-RPE 方法用训练结束约 30 分钟后的全局用力评分乘以训练分钟数，得到可比较的内部负荷；一节 60 分钟、RPE 5 的训练就是 5 × 60 = 300 AU，但 AU 是追踪用单位，不是生理真值。</summary>
+  </entry>
+  <entry>
+    <title>SwiftUI sensoryFeedback：让触觉成为状态迁移的副作用，而不是按钮噪声</title>
+    <link href="https://leepepe.github.io/learn/swiftui-sensory-feedback-state-contract/" rel="alternate" type="text/html"/>
+    <id>https://leepepe.github.io/learn/swiftui-sensory-feedback-state-contract/</id>
+    <published>2026-11-29T08:00:00+08:00</published>
+    <updated>2026-11-29T08:00:00+08:00</updated>
+    <author><name>Lee Pepe</name></author>
+    <category term="SwiftUI"/><category term="触觉反馈"/><category term="状态机"/>
+    <summary type="html">.sensoryFeedback 不是“点击按钮就震一下”的命令，而是监听一个 Equatable trigger 的变化并在 SwiftUI 更新后播放反馈；把 trigger 绑到业务状态迁移，才能避免重绘、重复赋值或异步回调造成重复触觉。</summary>
+  </entry>
   <entry>
     <title>NASM 运动科学连载 Ep.01：动力链三系统总览——骨骼、关节、肌肉与神经如何协同发力</title>
     <link href="https://leepepe.github.io/learn/nasm-ep01-kinetic-chain-three-systems/" rel="alternate" type="text/html"/>

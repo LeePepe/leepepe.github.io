@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN" data-lp-theme="light" data-strata-brand="green" data-strata-material="solid">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>SwiftUI sensoryFeedback：让触觉成为状态迁移的副作用，而不是按钮噪声 · Lee Pepe</title>
+<meta name="description" content=".sensoryFeedback 不是“点击按钮就震一下”的命令，而是监听一个 Equatable trigger 的变化并在 SwiftUI 更新后播放反馈；把 trigger 绑到业务状态迁移，才能避免重绘、重复赋值或异步回调造成重复触觉。">
+<link rel="alternate" type="application/atom+xml" title="LeePepe · RSS 订阅" href="/feed.xml">
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/colors.css">
+<link rel="stylesheet" href="/assets/strata-theme.css">
+<link rel="stylesheet" href="/assets/blog.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="shell">
+  <header class="site-header">
+    <a class="wordmark" href="/" aria-label="LeePepe home">lp<span>.</span></a>
+    <span class="header-note">An engineering notebook</span>
+    <nav aria-label="Main navigation"><a href="/series/">Series</a><a href="/learn/" aria-current="page">Learn</a><a href="/thoughts/">Thoughts</a><a href="/vault/">Vault</a><a href="/demos/">Demos</a><a href="/archive/">Archive</a><a href="https://leepepe.github.io/LeePepe/">Activity <span aria-hidden="true">↗</span></a><a href="https://github.com/LeePepe">GitHub <span aria-hidden="true">↗</span></a></nav>
+    <label class="theme-label"><span class="sr-only">Color theme</span><select id="theme"><option value="system">◐ System</option><option value="light">☀ Light</option><option value="dark">☾ Dark</option></select></label>
+  </header>
+  <main id="main">
+  <div class="post-layout">
+    <div>
+      <a class="btn btn--ghost back-link" href="/learn/"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>返回求知单篇</a>
+      <article class="card article">
+        <header class="article-header">
+          <ul class="tags" aria-label="标签"><li><a class="tag" href="/tags/#t0">SwiftUI</a></li><li><a class="tag" href="/tags/#t53">触觉反馈</a></li><li><a class="tag" href="/tags/#t46">状态机</a></li></ul>
+          <h1>SwiftUI sensoryFeedback：让触觉成为状态迁移的副作用，而不是按钮噪声</h1>
+          <p class="lede">.sensoryFeedback 不是“点击按钮就震一下”的命令，而是监听一个 Equatable trigger 的变化并在 SwiftUI 更新后播放反馈；把 trigger 绑到业务状态迁移，才能避免重绘、重复赋值或异步回调造成重复触觉。</p>
+          <div class="post-meta"><time datetime="2026-11-29">2026 年 11 月 29 日</time><span class="dot" aria-hidden="true">·</span><span>约 1,600 字</span><span class="dot" aria-hidden="true">·</span><span>阅读约 5 分钟</span></div>
+        </header>
+        <div class="prose">
+<blockquote><p><strong>一句话结论</strong>：<strong><code>.sensoryFeedback</code> 不是“点击按钮就震一下”的命令，而是监听一个 <code>Equatable</code> trigger 的变化并在 SwiftUI 更新后播放反馈；把 trigger 绑到业务状态迁移，才能避免重绘、重复赋值或异步回调造成重复触觉。</strong></p></blockquote>
+<h2 id="sec-1">核心教具与量级速览<a class="anchor" href="#sec-1" aria-label="本节链接">#</a></h2>
+<table><thead><tr><th>抽象概念 / 参数</th><th>关键数字/规则</th><th>生活教具 / 直观参照</th><th>工程效果</th></tr></thead><tbody><tr><td>固定反馈</td><td><code>.sensoryFeedback(.selection, trigger: value)</code></td><td>门锁只在“锁定状态改变”时响一声</td><td>trigger 每次值变化才触发，而不是 body 每次重算都触发</td></tr><tr><td>动态反馈</td><td><code>trigger: phase { old, new in ... }</code> 返回 <code>SensoryFeedback?</code></td><td>不同档位用不同提示音；不相关迁移返回 <code>nil</code></td><td>把“何时震、震什么”集中在状态迁移规则里</td></tr><tr><td>Trigger 类型</td><td>必须满足 <code>Equatable</code></td><td>门禁比较前后两张状态卡</td><td>选择稳定的 enum/ID，而不是每次 render 都新建的对象</td></tr><tr><td>业务边界</td><td>反馈是 UI side effect，不是模型状态</td><td>仪表盘播报不应反过来改发动机转速</td><td>测试状态转换即可，设备触觉留给 UI/真机验收</td></tr></tbody></table>
+<h2 id="sec-2">核心痛点问答<a class="anchor" href="#sec-2" aria-label="本节链接">#</a></h2>
+<h3 id="sec-2-1">Q1. 为什么把 modifier 挂到按钮点击里不够好？<a class="anchor" href="#sec-2-1" aria-label="本节链接">#</a></h3>
+<ul><li><strong>直答</strong>：按钮可能只是发起异步操作，真正值得反馈的是 <code>idle → saving → saved</code> 或 <code>idle → error</code> 的状态迁移；反馈挂在状态上更能覆盖键盘、辅助功能与程序化触发路径。</li><li><strong>原理与教具</strong>：按钮是门把手，状态迁移才是门真的开了；只监听门把手会漏掉自动门。</li></ul>
+<h3 id="sec-2-2">Q2. trigger 应该用什么？<a class="anchor" href="#sec-2-2" aria-label="本节链接">#</a></h3>
+<ul><li><strong>直答</strong>：用稳定且可比较的业务值，例如 <code>enum Phase: Equatable</code> 或单调递增的完成 ID；不要把一个高频传感器读数直接当 trigger。</li><li><strong>原理与教具</strong>：门禁只比较“门是否从关到开”，不会把每个电压采样都当成一次开门事件；高频值会把一次动作放大成许多震动。</li></ul>
+<h3 id="sec-2-3">Q3. 动态闭包什么时候返回 <code>nil</code>？<a class="anchor" href="#sec-2-3" aria-label="本节链接">#</a></h3>
+<ul><li><strong>直答</strong>：当迁移不值得打断用户，或迁移只是中间态/重复赋值时返回 <code>nil</code>；成功、失败、完成等少数语义节点才选择具体反馈。</li><li><strong>原理与教具</strong>：交通灯只在换灯时提示，不会每秒重复播报同一个颜色。</li></ul>
+<h3 id="sec-2-4">Q4. 如何测试而不依赖真实 Taptic Engine？<a class="anchor" href="#sec-2-4" aria-label="本节链接">#</a></h3>
+<ul><li><strong>直答</strong>：先对 <code>old → new</code> 状态表做纯函数测试，确认 <code>saving → saved</code> 返回成功反馈、<code>saving → error</code> 返回错误反馈、无关迁移返回 <code>nil</code>；再用真机检查系统设置和实际强度。</li><li><strong>原理与教具</strong>：先测音符谱，再测试扬声器；规则错误不能靠换设备修好。</li></ul>
+<h2 id="sec-3">立即可用清单<a class="anchor" href="#sec-3" aria-label="本节链接">#</a></h2>
+<ul><li><strong>定义迁移枚举</strong>：把可反馈的业务事件收敛成 <code>Equatable</code> phase/ID，禁止把 view render 次数当成事件。</li><li><strong>集中选择反馈</strong>：使用动态 trigger 闭包做 <code>old/new</code> 白名单，未列出的迁移明确返回 <code>nil</code>。</li><li><strong>分两层验收</strong>：单测迁移映射；真机检查触觉是否过频，并验证无触觉设备/系统设置下功能仍完整可用。</li></ul>
+<p>来源：<a href="https://developer.apple.com/documentation/swiftui/view/sensoryfeedback(_:trigger:)"><code>View.sensoryFeedback(_:trigger:)</code>（Apple Developer Documentation）</a>；建议融合进 <code>ios-concurrency-swiftui</code> 的状态驱动交互与真机评测契约；仅积累资料，不修改 Skill 或业务代码。</p>
+        </div>
+        <nav class="post-nav" aria-label="上一篇和下一篇"><a class="prev" href="/learn/session-rpe-training-load-contract/"><span class="dir">← 上一篇</span><span class="t">Session-RPE 训练负荷：用一次主观评分捕捉非稳态运动的内部成本</span></a></nav>
+        <div class="post-end"><a class="btn btn--secondary" href="/learn/"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>返回求知单篇</a></div>
+      </article>
+    </div>
+    <aside class="toc" aria-label="本文目录">
+      <p class="section-label">目录</p>
+      <ol><li class="l2"><a href="#sec-1" aria-current="true">核心教具与量级速览</a></li><li class="l2"><a href="#sec-2">核心痛点问答</a></li><li class="l3"><a href="#sec-2-1">Q1. 为什么把 modifier 挂到按钮点击里…</a></li><li class="l3"><a href="#sec-2-2">Q2. trigger 应该用什么？</a></li><li class="l3"><a href="#sec-2-3">Q3. 动态闭包什么时候返回 nil？</a></li><li class="l3"><a href="#sec-2-4">Q4. 如何测试而不依赖真实 Taptic Eng…</a></li><li class="l2"><a href="#sec-3">立即可用清单</a></li></ol>
+    </aside>
+  </div>
+  </main>
+  <footer class="site-footer">
+    <a class="wordmark" href="#main" aria-label="Back to top">lp<span>.</span></a>
+    <p>Built with care. Shared in public.</p>
+    <div>
+      <a href="/about/">About</a>
+      <a href="/tags/">Tags</a>
+      <a href="/feed.xml">RSS</a>
+      <a href="https://leepepe.github.io/LeePepe/">Activity ↗</a>
+      <a href="https://github.com/LeePepe">GitHub ↗</a>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

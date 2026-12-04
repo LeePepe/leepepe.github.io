@@ -2,8 +2,8 @@
   "schema_version": 1,
   "generated_at": "2026-11-14T09:09:36+08:00",
   "provenance": {
-    "design_catalog": "/Users/lee/.copilot/skills/design-studio/references/vault/desktop-macos.json",
-    "motion_catalog": "/Users/lee/.copilot/skills/design-studio/references/catalog.json",
+    "design_catalog": "/Users/lee/Development/user-skills/skills/design-studio/scripts/data/vault/desktop-macos.json",
+    "motion_catalog": "/Users/lee/Development/user-skills/skills/design-studio/scripts/data/catalog.json",
     "screenshots": "approved handoff source paths; committed snapshots"
   },
   "screenshots": [],
@@ -1375,7 +1375,7 @@
       "sub_category": "shipswift-bespoke-components",
       "source_prompt_zh": "当系统原生控件不足以表达高阶交互时，直接按需拣选 `ShipSwift/SWPackage/SWComponent/` 自包含源码组件并注入当前项目的 `AppTheme`：包括 Apple Wallet 叠卡卡包 (`SWWallet`)、AI 思考律动指示器 (`SWThinkingIndicator`)、指标卡 (`SWKPICard`)、胶囊搜索栏 (`SWSearchBar`)、步进器 (`SWStepper`)。",
       "canonical_prompt": "Adopt self-contained SwiftUI source components from `ShipSwift/SWPackage/SWComponent/` (`SWWallet`, `SWThinkingIndicator`, `SWKPICard`, `SWStepper`, `SWStatusBadge`) restyled with the app-local `AppTheme.swift` tokens.",
-      "desktop_macos_implementation": "Copy target `.swift` file from `~/Development/Personal/collected-tools/repos/shipswift/ShipSwift/SWPackage/SWComponent/`, bind colors/radii to `AppTheme`, and add `@FocusState` / `.onHover` pointer support.",
+      "desktop_macos_implementation": "Copy target `.swift` file from `~/Development/vendor-cache/collected-tools-repos/shipswift/ShipSwift/SWPackage/SWComponent/`, bind colors/radii to `AppTheme`, and add `@FocusState` / `.onHover` pointer support.",
       "mobile_ios_implementation": "Copy target `.swift` file into product module, wire `AppTheme` semantic colors and `SensoryFeedback`, ensuring >=44x44pt hit targets and Dynamic Type scaling.",
       "native_guardrails": "Never import a monolithic external UI wrapper dependency for 1-2 bespoke components; copy only the needed self-contained SwiftUI source file and adapt it to `AppTheme`.",
       "usage_count": 0,
@@ -1420,7 +1420,7 @@
           "sub_category": "shipswift-bespoke-components",
           "source_prompt_zh": "当系统原生控件不足以表达高阶交互时，直接按需拣选 `ShipSwift/SWPackage/SWComponent/` 自包含源码组件并注入当前项目的 `AppTheme`：包括 Apple Wallet 叠卡卡包 (`SWWallet`)、AI 思考律动指示器 (`SWThinkingIndicator`)、指标卡 (`SWKPICard`)、胶囊搜索栏 (`SWSearchBar`)、步进器 (`SWStepper`)。",
           "canonical_prompt": "Adopt self-contained SwiftUI source components from `ShipSwift/SWPackage/SWComponent/` (`SWWallet`, `SWThinkingIndicator`, `SWKPICard`, `SWStepper`, `SWStatusBadge`) restyled with the app-local `AppTheme.swift` tokens.",
-          "desktop_macos_implementation": "Copy target `.swift` file from `~/Development/Personal/collected-tools/repos/shipswift/ShipSwift/SWPackage/SWComponent/`, bind colors/radii to `AppTheme`, and add `@FocusState` / `.onHover` pointer support.",
+          "desktop_macos_implementation": "Copy target `.swift` file from `~/Development/vendor-cache/collected-tools-repos/shipswift/ShipSwift/SWPackage/SWComponent/`, bind colors/radii to `AppTheme`, and add `@FocusState` / `.onHover` pointer support.",
           "mobile_ios_implementation": "Copy target `.swift` file into product module, wire `AppTheme` semantic colors and `SensoryFeedback`, ensuring >=44x44pt hit targets and Dynamic Type scaling.",
           "native_guardrails": "Never import a monolithic external UI wrapper dependency for 1-2 bespoke components; copy only the needed self-contained SwiftUI source file and adapt it to `AppTheme`.",
           "usage_count": 0,
@@ -1461,7 +1461,7 @@
           "sub_category": "shipswift-bespoke-components",
           "source_prompt_zh": "当系统原生控件不足以表达高阶交互时，直接按需拣选 `ShipSwift/SWPackage/SWComponent/` 自包含源码组件并注入当前项目的 `AppTheme`：包括 Apple Wallet 叠卡卡包 (`SWWallet`)、AI 思考律动指示器 (`SWThinkingIndicator`)、指标卡 (`SWKPICard`)、胶囊搜索栏 (`SWSearchBar`)、步进器 (`SWStepper`)。",
           "canonical_prompt": "Adopt self-contained SwiftUI source components from `ShipSwift/SWPackage/SWComponent/` (`SWWallet`, `SWThinkingIndicator`, `SWKPICard`, `SWStepper`, `SWStatusBadge`) restyled with the app-local `AppTheme.swift` tokens.",
-          "desktop_macos_implementation": "Copy target `.swift` file from `~/Development/Personal/collected-tools/repos/shipswift/ShipSwift/SWPackage/SWComponent/`, bind colors/radii to `AppTheme`, and add `@FocusState` / `.onHover` pointer support.",
+          "desktop_macos_implementation": "Copy target `.swift` file from `~/Development/vendor-cache/collected-tools-repos/shipswift/ShipSwift/SWPackage/SWComponent/`, bind colors/radii to `AppTheme`, and add `@FocusState` / `.onHover` pointer support.",
           "mobile_ios_implementation": "Copy target `.swift` file into product module, wire `AppTheme` semantic colors and `SensoryFeedback`, ensuring >=44x44pt hit targets and Dynamic Type scaling.",
           "native_guardrails": "Never import a monolithic external UI wrapper dependency for 1-2 bespoke components; copy only the needed self-contained SwiftUI source file and adapt it to `AppTheme`.",
           "usage_count": 0,
@@ -1471,14 +1471,14 @@
       },
       "standard_variants": {
         "desktop-macos": {
-          "desktop_macos_implementation": "Copy target `.swift` file from `~/Development/Personal/collected-tools/repos/shipswift/ShipSwift/SWPackage/SWComponent/`, bind colors/radii to `AppTheme`, and add `@FocusState` / `.onHover` pointer support.",
+          "desktop_macos_implementation": "Copy target `.swift` file from `~/Development/vendor-cache/collected-tools-repos/shipswift/ShipSwift/SWPackage/SWComponent/`, bind colors/radii to `AppTheme`, and add `@FocusState` / `.onHover` pointer support.",
           "mobile_ios_implementation": "Copy target `.swift` file into product module, wire `AppTheme` semantic colors and `SensoryFeedback`, ensuring >=44x44pt hit targets and Dynamic Type scaling.",
           "web_implementation": null,
           "native_guardrails": "Never import a monolithic external UI wrapper dependency for 1-2 bespoke components; copy only the needed self-contained SwiftUI source file and adapt it to `AppTheme`.",
           "token_guardrails": null
         },
         "mobile-ios": {
-          "desktop_macos_implementation": "Copy target `.swift` file from `~/Development/Personal/collected-tools/repos/shipswift/ShipSwift/SWPackage/SWComponent/`, bind colors/radii to `AppTheme`, and add `@FocusState` / `.onHover` pointer support.",
+          "desktop_macos_implementation": "Copy target `.swift` file from `~/Development/vendor-cache/collected-tools-repos/shipswift/ShipSwift/SWPackage/SWComponent/`, bind colors/radii to `AppTheme`, and add `@FocusState` / `.onHover` pointer support.",
           "mobile_ios_implementation": "Copy target `.swift` file into product module, wire `AppTheme` semantic colors and `SensoryFeedback`, ensuring >=44x44pt hit targets and Dynamic Type scaling.",
           "web_implementation": null,
           "native_guardrails": "Never import a monolithic external UI wrapper dependency for 1-2 bespoke components; copy only the needed self-contained SwiftUI source file and adapt it to `AppTheme`.",
@@ -1815,7 +1815,7 @@
       "sub_category": "metal-shader-materials",
       "source_prompt_zh": "SwiftUI Metal 光学材质着色器（`ShipSwift/SWMetal` + `genjutsu`）：重点是色差透镜折射 (`SWChromaticGlass`)、可拖拽玻璃球 (`SWGlassOrb`)、拉丝铝 (`SWPolishedAluminum`)、水波焦散 (`SWWater`) 等物理质感；底色搭配干净高明度或同色系弧线过渡，绝不掺杂脏黑底。",
       "canonical_prompt": "Escalate beyond standard SwiftUI modifiers using self-contained Metal Stitchable Shaders (`.colorEffect`, `.distortionEffect`, `.layerEffect`) from `ShipSwift/SWPackage/SWAnimation/SWMetal/` and `genjutsu`.",
-      "desktop_macos_implementation": "Copy paired `.swift` + `.metal` files from `~/Development/Personal/collected-tools/repos/shipswift/ShipSwift/SWPackage/SWAnimation/SWMetal/` (e.g., `SWGrainGradient`, `SWPolishedAluminum`, `SWChromaticGlass`) for hero headers, AI active states, or badge cards.",
+      "desktop_macos_implementation": "Copy paired `.swift` + `.metal` files from `~/Development/vendor-cache/collected-tools-repos/shipswift/ShipSwift/SWPackage/SWAnimation/SWMetal/` (e.g., `SWGrainGradient`, `SWPolishedAluminum`, `SWChromaticGlass`) for hero headers, AI active states, or badge cards.",
       "mobile_ios_implementation": "Use `.colorEffect` / `.layerEffect(..., maxSampleOffset:)` with `TimelineView(.animation)` for 60/120fps GPU shaders (`SWGlassOrb`, `SWFoil`, `SWWater`); pause timeline when off-screen or when `accessibilityReduceMotion` is true.",
       "native_guardrails": "Follow `genjutsu` escalation ladder (`Built-in modifiers -> .visualEffect -> Canvas -> Metal Shader`); gate continuous `TimelineView` shaders behind `@Environment(\\.accessibilityReduceMotion)` and scene phase.",
       "usage_count": 0,
@@ -1861,7 +1861,7 @@
           "sub_category": "metal-shader-materials",
           "source_prompt_zh": "SwiftUI Metal 光学材质着色器（`ShipSwift/SWMetal` + `genjutsu`）：重点是色差透镜折射 (`SWChromaticGlass`)、可拖拽玻璃球 (`SWGlassOrb`)、拉丝铝 (`SWPolishedAluminum`)、水波焦散 (`SWWater`) 等物理质感；底色搭配干净高明度或同色系弧线过渡，绝不掺杂脏黑底。",
           "canonical_prompt": "Escalate beyond standard SwiftUI modifiers using self-contained Metal Stitchable Shaders (`.colorEffect`, `.distortionEffect`, `.layerEffect`) from `ShipSwift/SWPackage/SWAnimation/SWMetal/` and `genjutsu`.",
-          "desktop_macos_implementation": "Copy paired `.swift` + `.metal` files from `~/Development/Personal/collected-tools/repos/shipswift/ShipSwift/SWPackage/SWAnimation/SWMetal/` (e.g., `SWGrainGradient`, `SWPolishedAluminum`, `SWChromaticGlass`) for hero headers, AI active states, or badge cards.",
+          "desktop_macos_implementation": "Copy paired `.swift` + `.metal` files from `~/Development/vendor-cache/collected-tools-repos/shipswift/ShipSwift/SWPackage/SWAnimation/SWMetal/` (e.g., `SWGrainGradient`, `SWPolishedAluminum`, `SWChromaticGlass`) for hero headers, AI active states, or badge cards.",
           "mobile_ios_implementation": "Use `.colorEffect` / `.layerEffect(..., maxSampleOffset:)` with `TimelineView(.animation)` for 60/120fps GPU shaders (`SWGlassOrb`, `SWFoil`, `SWWater`); pause timeline when off-screen or when `accessibilityReduceMotion` is true.",
           "native_guardrails": "Follow `genjutsu` escalation ladder (`Built-in modifiers -> .visualEffect -> Canvas -> Metal Shader`); gate continuous `TimelineView` shaders behind `@Environment(\\.accessibilityReduceMotion)` and scene phase.",
           "usage_count": 0,
@@ -1903,7 +1903,7 @@
           "sub_category": "metal-shader-materials",
           "source_prompt_zh": "SwiftUI Metal 光学材质着色器（`ShipSwift/SWMetal` + `genjutsu`）：重点是色差透镜折射 (`SWChromaticGlass`)、可拖拽玻璃球 (`SWGlassOrb`)、拉丝铝 (`SWPolishedAluminum`)、水波焦散 (`SWWater`) 等物理质感；底色搭配干净高明度或同色系弧线过渡，绝不掺杂脏黑底。",
           "canonical_prompt": "Escalate beyond standard SwiftUI modifiers using self-contained Metal Stitchable Shaders (`.colorEffect`, `.distortionEffect`, `.layerEffect`) from `ShipSwift/SWPackage/SWAnimation/SWMetal/` and `genjutsu`.",
-          "desktop_macos_implementation": "Copy paired `.swift` + `.metal` files from `~/Development/Personal/collected-tools/repos/shipswift/ShipSwift/SWPackage/SWAnimation/SWMetal/` (e.g., `SWGrainGradient`, `SWPolishedAluminum`, `SWChromaticGlass`) for hero headers, AI active states, or badge cards.",
+          "desktop_macos_implementation": "Copy paired `.swift` + `.metal` files from `~/Development/vendor-cache/collected-tools-repos/shipswift/ShipSwift/SWPackage/SWAnimation/SWMetal/` (e.g., `SWGrainGradient`, `SWPolishedAluminum`, `SWChromaticGlass`) for hero headers, AI active states, or badge cards.",
           "mobile_ios_implementation": "Use `.colorEffect` / `.layerEffect(..., maxSampleOffset:)` with `TimelineView(.animation)` for 60/120fps GPU shaders (`SWGlassOrb`, `SWFoil`, `SWWater`); pause timeline when off-screen or when `accessibilityReduceMotion` is true.",
           "native_guardrails": "Follow `genjutsu` escalation ladder (`Built-in modifiers -> .visualEffect -> Canvas -> Metal Shader`); gate continuous `TimelineView` shaders behind `@Environment(\\.accessibilityReduceMotion)` and scene phase.",
           "usage_count": 0,
@@ -1913,14 +1913,14 @@
       },
       "standard_variants": {
         "desktop-macos": {
-          "desktop_macos_implementation": "Copy paired `.swift` + `.metal` files from `~/Development/Personal/collected-tools/repos/shipswift/ShipSwift/SWPackage/SWAnimation/SWMetal/` (e.g., `SWGrainGradient`, `SWPolishedAluminum`, `SWChromaticGlass`) for hero headers, AI active states, or badge cards.",
+          "desktop_macos_implementation": "Copy paired `.swift` + `.metal` files from `~/Development/vendor-cache/collected-tools-repos/shipswift/ShipSwift/SWPackage/SWAnimation/SWMetal/` (e.g., `SWGrainGradient`, `SWPolishedAluminum`, `SWChromaticGlass`) for hero headers, AI active states, or badge cards.",
           "mobile_ios_implementation": "Use `.colorEffect` / `.layerEffect(..., maxSampleOffset:)` with `TimelineView(.animation)` for 60/120fps GPU shaders (`SWGlassOrb`, `SWFoil`, `SWWater`); pause timeline when off-screen or when `accessibilityReduceMotion` is true.",
           "web_implementation": null,
           "native_guardrails": "Follow `genjutsu` escalation ladder (`Built-in modifiers -> .visualEffect -> Canvas -> Metal Shader`); gate continuous `TimelineView` shaders behind `@Environment(\\.accessibilityReduceMotion)` and scene phase.",
           "token_guardrails": null
         },
         "mobile-ios": {
-          "desktop_macos_implementation": "Copy paired `.swift` + `.metal` files from `~/Development/Personal/collected-tools/repos/shipswift/ShipSwift/SWPackage/SWAnimation/SWMetal/` (e.g., `SWGrainGradient`, `SWPolishedAluminum`, `SWChromaticGlass`) for hero headers, AI active states, or badge cards.",
+          "desktop_macos_implementation": "Copy paired `.swift` + `.metal` files from `~/Development/vendor-cache/collected-tools-repos/shipswift/ShipSwift/SWPackage/SWAnimation/SWMetal/` (e.g., `SWGrainGradient`, `SWPolishedAluminum`, `SWChromaticGlass`) for hero headers, AI active states, or badge cards.",
           "mobile_ios_implementation": "Use `.colorEffect` / `.layerEffect(..., maxSampleOffset:)` with `TimelineView(.animation)` for 60/120fps GPU shaders (`SWGlassOrb`, `SWFoil`, `SWWater`); pause timeline when off-screen or when `accessibilityReduceMotion` is true.",
           "web_implementation": null,
           "native_guardrails": "Follow `genjutsu` escalation ladder (`Built-in modifiers -> .visualEffect -> Canvas -> Metal Shader`); gate continuous `TimelineView` shaders behind `@Environment(\\.accessibilityReduceMotion)` and scene phase.",
@@ -2077,6 +2077,108 @@
       "semantic_palette": [],
       "apple_native_primitives": [
         "GlassEffectContainer"
+      ]
+    },
+    {
+      "id": "GM-004",
+      "name": "HTML/CSS + Inline SVG Apple Liquid Glass optical refraction and dispersion recipe",
+      "aliases": [
+        "apple_liquid_glass_web",
+        "Snell squircle",
+        "feDisplacementMap",
+        "Fresnel rim"
+      ],
+      "category": "glass-material",
+      "platforms": [
+        "web"
+      ],
+      "platforms_v2": [
+        "web"
+      ],
+      "surface_modes": [
+        "Operate",
+        "Read",
+        "Persuade",
+        "Experience"
+      ],
+      "motion_tier": "M2",
+      "primary_dimension": "glass-material",
+      "secondary_dimensions": [
+        "visual-style",
+        "motion-interaction"
+      ],
+      "sub_category": "glass-refraction-specular",
+      "source_prompt_zh": "Web HTML/CSS + Inline SVG 还原 Apple Liquid Glass 光学透镜折射与色散配方。",
+      "canonical_prompt": "Render Apple Liquid Glass on Web with a Snell convex-squircle displacement map, neutral RGB(128,128,128) center, symmetric RGB dispersion, blue caustic shade, dual Fresnel rims, and safe blur fallback.",
+      "html_recipe_ref": "~/Development/handoff/apple-liquid-glass-html-recipe/",
+      "web_implementation": "Use inline zero-size SVG feImage with a generated Snell squircle RGBA map; compose three symmetric feDisplacementMap channels (S-2D/S/S+2D), isolate RGB with feColorMatrix, merge with arithmetic/screen blends, saturate, and apply mask-composite: exclude Fresnel rims plus aura caustics. Blink may use backdrop-filter:url(#apple-liquid-glass) blur(4px) saturate(155%); Safari/Firefox retain low-blur fallback.",
+      "mobile_ios_implementation": "Not applicable: web-only capability is intentionally isolated from native vaults.",
+      "desktop_macos_implementation": "Not applicable: use native SwiftUI Liquid Glass on Apple platforms.",
+      "native_guardrails": "Web-only. Never route this recipe to mobile/native capabilities; keep HTML/SVG shader details out of native route payloads. Reduce transparency/motion gracefully.",
+      "usage_count": 0,
+      "rating": "unrated",
+      "last_used_at": null,
+      "usage_history": [],
+      "source_platforms": [
+        "web"
+      ],
+      "platform_variants": {
+        "web": {
+          "id": "GM-004",
+          "name": "HTML/CSS + Inline SVG Apple Liquid Glass optical refraction and dispersion recipe",
+          "aliases": [
+            "apple_liquid_glass_web",
+            "Snell squircle",
+            "feDisplacementMap",
+            "Fresnel rim"
+          ],
+          "category": "glass-material",
+          "platforms": [
+            "web"
+          ],
+          "platforms_v2": [
+            "web"
+          ],
+          "surface_modes": [
+            "Operate",
+            "Read",
+            "Persuade",
+            "Experience"
+          ],
+          "motion_tier": "M2",
+          "primary_dimension": "glass-material",
+          "secondary_dimensions": [
+            "visual-style",
+            "motion-interaction"
+          ],
+          "sub_category": "glass-refraction-specular",
+          "source_prompt_zh": "Web HTML/CSS + Inline SVG 还原 Apple Liquid Glass 光学透镜折射与色散配方。",
+          "canonical_prompt": "Render Apple Liquid Glass on Web with a Snell convex-squircle displacement map, neutral RGB(128,128,128) center, symmetric RGB dispersion, blue caustic shade, dual Fresnel rims, and safe blur fallback.",
+          "html_recipe_ref": "~/Development/handoff/apple-liquid-glass-html-recipe/",
+          "web_implementation": "Use inline zero-size SVG feImage with a generated Snell squircle RGBA map; compose three symmetric feDisplacementMap channels (S-2D/S/S+2D), isolate RGB with feColorMatrix, merge with arithmetic/screen blends, saturate, and apply mask-composite: exclude Fresnel rims plus aura caustics. Blink may use backdrop-filter:url(#apple-liquid-glass) blur(4px) saturate(155%); Safari/Firefox retain low-blur fallback.",
+          "mobile_ios_implementation": "Not applicable: web-only capability is intentionally isolated from native vaults.",
+          "desktop_macos_implementation": "Not applicable: use native SwiftUI Liquid Glass on Apple platforms.",
+          "native_guardrails": "Web-only. Never route this recipe to mobile/native capabilities; keep HTML/SVG shader details out of native route payloads. Reduce transparency/motion gracefully.",
+          "usage_count": 0,
+          "rating": "unrated",
+          "last_used_at": null,
+          "usage_history": []
+        }
+      },
+      "standard_variants": {
+        "web": {
+          "desktop_macos_implementation": "Not applicable: use native SwiftUI Liquid Glass on Apple platforms.",
+          "mobile_ios_implementation": "Not applicable: web-only capability is intentionally isolated from native vaults.",
+          "web_implementation": "Use inline zero-size SVG feImage with a generated Snell squircle RGBA map; compose three symmetric feDisplacementMap channels (S-2D/S/S+2D), isolate RGB with feColorMatrix, merge with arithmetic/screen blends, saturate, and apply mask-composite: exclude Fresnel rims plus aura caustics. Blink may use backdrop-filter:url(#apple-liquid-glass) blur(4px) saturate(155%); Safari/Firefox retain low-blur fallback.",
+          "native_guardrails": "Web-only. Never route this recipe to mobile/native capabilities; keep HTML/SVG shader details out of native route payloads. Reduce transparency/motion gracefully.",
+          "token_guardrails": null
+        }
+      },
+      "semantic_palette": [],
+      "apple_native_primitives": [
+        "CSS",
+        "Web",
+        "SwiftUI"
       ]
     },
     {
@@ -3157,7 +3259,7 @@
       "platform_variants": {
         "web": {
           "id": "IP-006",
-          "name": "零术语人话表达 (Plain-Language Microcopy)",
+          "name": "安静杂志双栏流与右侧无框目录 (Quiet Editorial Stream & Borderless Sticky TOC)",
           "aliases": [
             "安静杂志排版",
             "右侧无框目录",
@@ -3262,7 +3364,8 @@
       "platform_variants": {
         "web": {
           "id": "IP-007",
-          "name": "就地渐进式入口 (In-Place Progressive Entry)",
+          "name": "Hallmark 三步反模板工作流 (3-Deal Theme → Job Anatomy → Multi-Viewport Sloplint)",
+          "title": "Hallmark 三步反模板工作流 (3-Deal Theme → Job Anatomy → Multi-Viewport Sloplint)",
           "aliases": [
             "Hallmark",
             "sloplint",
@@ -3320,7 +3423,8 @@
       "apple_native_primitives": [
         "CSS",
         "Web"
-      ]
+      ],
+      "title": "Hallmark 三步反模板工作流 (3-Deal Theme → Job Anatomy → Multi-Viewport Sloplint)"
     },
     {
       "id": "LN-001",
@@ -3335,7 +3439,13 @@
       "prefix": "LN",
       "source_prompt_zh": "**入口**：别让新用户满屏找。把选项直接放在任务发生的地方，高级设置先收起来。",
       "canonical_prompt": "**入口**：别让新用户满屏找。把选项直接放在任务发生的地方，高级设置先收起来。",
-      "apple_native_primitives": [],
+      "apple_native_primitives": [
+        "NavigationSplitView",
+        "NavigationStack",
+        "TabView",
+        ".tabViewStyle(.sidebarAdaptable)",
+        ".inspector(isPresented:content:)"
+      ],
       "hig_routes": [
         "layout.md",
         "spatial-layout.md",
@@ -3360,7 +3470,7 @@
       "platform_variants": {
         "desktop-macos": {
           "id": "LN-001",
-          "name": "就地渐进式入口 (In-Place Progressive Entry)",
+          "name": "**入口**：别让新用户满屏找。把选项直接放在任务发生的地方，高级设置先收起来。",
           "platforms": [
             "desktop",
             "mobile"
@@ -3398,7 +3508,7 @@
         },
         "mobile-ios": {
           "id": "LN-001",
-          "name": "就地渐进式入口 (In-Place Progressive Entry)",
+          "name": "**入口**：别让新用户满屏找。把选项直接放在任务发生的地方，高级设置先收起来。",
           "platforms": [
             "desktop",
             "mobile"
@@ -3604,6 +3714,129 @@
       ]
     },
     {
+      "id": "LN-003",
+      "name": "移动端单屏唯一 P0 主焦点与次级信息降级法则 (Single P0 Focal Hierarchy & Secondary Demotion)",
+      "aliases": [
+        "Next Dose",
+        "下一次用药",
+        "Last Dose",
+        "Medication Level",
+        "P0 focal hierarchy",
+        "spec-only variants",
+        "anti-patterns",
+        "方向锁定"
+      ],
+      "category": "layout-craft",
+      "platforms": [
+        "mobile",
+        "shared"
+      ],
+      "surface_modes": [
+        "Operate",
+        "Read"
+      ],
+      "motion_tier": "M1",
+      "source_prompt_zh": "移动端首页重设计法则：消除多张等权卡片竞争，将时间关键的下一次行动提升为唯一 P0 Hero Focal；历史与环境指标降为紧凑的 P1/P2 次级行或胶囊。方向不明时先做 1–3 轮、每轮 10 个真正正交的 HTML 变体，写清 anti-patterns，经 Owner 选择与反馈后才锁定方向。",
+      "canonical_prompt": "On a mobile home screen, make the single time-critical next action/state the only P0 hero focal point; demote historical and ambient metrics to compact P1/P2 rows or pills. Always explore ten orthogonal interactive variants for 1–3 rounds before locking.",
+      "apple_native_primitives": [
+        "SwiftUI",
+        "NavigationStack",
+        "safeAreaInset",
+        "ContentUnavailableView"
+      ],
+      "hig_routes": [
+        "layout.md",
+        "accessibility.md"
+      ],
+      "desktop_macos_implementation": "For a companion macOS surface, preserve one primary Next Dose focal stage and fold historical/ambient metrics into secondary inspector rows; reuse the same AppTheme coordinate set rather than inventing a desktop-only hierarchy.",
+      "mobile_ios_implementation": "Render one prominent Next Dose hero with the primary action in the thumb-safe bottom/action region. Keep Last Dose and Medication Level as compact P1/P2 rows or pills, capped at 2–3 visual groups per viewport; use Dynamic Type, semantic colors, and Size Class adaptation.",
+      "native_guardrails": "Exactly one P0 focal point per viewport; do not give Last Dose and Medication Level equal card weight. Keep universal layering laws separate from session_anti_patterns/style_overrides. Do not create Prototype code in product repositories; when direction is ambiguous, use Mode A spec-matrix or the offline handoff scaffold-gallery, then record Owner selection/feedback and freeze shared AppTheme tokens before production implementation. No measured palette or VS archetype is asserted.",
+      "usage_count": 0,
+      "rating": "unrated",
+      "last_used_at": null,
+      "usage_history": [],
+      "platforms_v2": [
+        "desktop",
+        "mobile",
+        "web"
+      ],
+      "primary_dimension": "layout-navigation",
+      "secondary_dimensions": [
+        "visual-style",
+        "component"
+      ],
+      "sub_category": "priority-focal-hierarchy",
+      "source_platforms": [
+        "mobile-ios"
+      ],
+      "platform_variants": {
+        "mobile-ios": {
+          "id": "LN-003",
+          "name": "移动端单屏唯一 P0 主焦点与次级信息降级法则 (Single P0 Focal Hierarchy & Secondary Demotion)",
+          "aliases": [
+            "Next Dose",
+            "下一次用药",
+            "Last Dose",
+            "Medication Level",
+            "P0 focal hierarchy",
+            "spec-only variants",
+            "anti-patterns",
+            "方向锁定"
+          ],
+          "category": "layout-craft",
+          "platforms": [
+            "mobile",
+            "shared"
+          ],
+          "surface_modes": [
+            "Operate",
+            "Read"
+          ],
+          "motion_tier": "M1",
+          "source_prompt_zh": "移动端首页重设计法则：消除多张等权卡片竞争，将时间关键的下一次行动提升为唯一 P0 Hero Focal；历史与环境指标降为紧凑的 P1/P2 次级行或胶囊。方向不明时先做 1–3 轮、每轮 10 个真正正交的 HTML 变体，写清 anti-patterns，经 Owner 选择与反馈后才锁定方向。",
+          "canonical_prompt": "On a mobile home screen, make the single time-critical next action/state the only P0 hero focal point; demote historical and ambient metrics to compact P1/P2 rows or pills. Always explore ten orthogonal interactive variants for 1–3 rounds before locking.",
+          "apple_native_primitives": [
+            "SwiftUI",
+            "NavigationStack",
+            "safeAreaInset",
+            "ContentUnavailableView"
+          ],
+          "hig_routes": [
+            "layout.md",
+            "accessibility.md"
+          ],
+          "desktop_macos_implementation": "For a companion macOS surface, preserve one primary Next Dose focal stage and fold historical/ambient metrics into secondary inspector rows; reuse the same AppTheme coordinate set rather than inventing a desktop-only hierarchy.",
+          "mobile_ios_implementation": "Render one prominent Next Dose hero with the primary action in the thumb-safe bottom/action region. Keep Last Dose and Medication Level as compact P1/P2 rows or pills, capped at 2–3 visual groups per viewport; use Dynamic Type, semantic colors, and Size Class adaptation.",
+          "native_guardrails": "Exactly one P0 focal point per viewport; do not give Last Dose and Medication Level equal card weight. Keep universal layering laws separate from session_anti_patterns/style_overrides. Do not create Prototype code in product repositories; when direction is ambiguous, use Mode A spec-matrix or the offline handoff scaffold-gallery, then record Owner selection/feedback and freeze shared AppTheme tokens before production implementation. No measured palette or VS archetype is asserted.",
+          "usage_count": 0,
+          "rating": "unrated",
+          "last_used_at": null,
+          "usage_history": [],
+          "platforms_v2": [
+            "desktop",
+            "mobile",
+            "web"
+          ],
+          "primary_dimension": "layout-navigation",
+          "secondary_dimensions": [
+            "visual-style",
+            "component"
+          ],
+          "sub_category": "priority-focal-hierarchy"
+        }
+      },
+      "standard_variants": {
+        "mobile-ios": {
+          "desktop_macos_implementation": "For a companion macOS surface, preserve one primary Next Dose focal stage and fold historical/ambient metrics into secondary inspector rows; reuse the same AppTheme coordinate set rather than inventing a desktop-only hierarchy.",
+          "mobile_ios_implementation": "Render one prominent Next Dose hero with the primary action in the thumb-safe bottom/action region. Keep Last Dose and Medication Level as compact P1/P2 rows or pills, capped at 2–3 visual groups per viewport; use Dynamic Type, semantic colors, and Size Class adaptation.",
+          "web_implementation": null,
+          "native_guardrails": "Exactly one P0 focal point per viewport; do not give Last Dose and Medication Level equal card weight. Keep universal layering laws separate from session_anti_patterns/style_overrides. Do not create Prototype code in product repositories; when direction is ambiguous, use Mode A spec-matrix or the offline handoff scaffold-gallery, then record Owner selection/feedback and freeze shared AppTheme tokens before production implementation. No measured palette or VS archetype is asserted.",
+          "token_guardrails": null
+        }
+      },
+      "semantic_palette": []
+    },
+    {
       "id": "MI-006",
       "name": "ShipSwift + Emil 物理微交互与粒子转场 (SWChangeEffect, SWParticleTransition, SWConfetti, SWShimmer)",
       "aliases": [
@@ -3763,7 +3996,13 @@
       "prefix": "MI",
       "source_prompt_zh": "**反馈**：操作完得给个准信。点保存后页面啥变化没有，新手根本不知道成没成功；直接告诉他“下次提醒周一上午9点”才行。",
       "canonical_prompt": "**反馈**：操作完得给个准信。点保存后页面啥变化没有，新手根本不知道成没成功；直接告诉他“下次提醒周一上午9点”才行。",
-      "apple_native_primitives": [],
+      "apple_native_primitives": [
+        "Spring(duration:bounce:)",
+        "Animation.spring(response:dampingFraction:blendDuration:)",
+        "Animation.snappy",
+        "Animation.smooth",
+        "Animation.bouncy"
+      ],
       "hig_routes": [
         "motion.md",
         "gestures.md",
@@ -3785,7 +4024,7 @@
       "platform_variants": {
         "desktop-macos": {
           "id": "MI-007",
-          "name": "即时确定性结果回执 (Deterministic Action Receipt)",
+          "name": "**反馈**：操作完得给个准信。点保存后页面啥变化没有，新手根本不知道成没成功；直接告诉他“下次提醒周一上午9点”才行。",
           "platforms": [
             "desktop",
             "mobile"
@@ -3820,7 +4059,7 @@
         },
         "mobile-ios": {
           "id": "MI-007",
-          "name": "即时确定性结果回执 (Deterministic Action Receipt)",
+          "name": "**反馈**：操作完得给个准信。点保存后页面啥变化没有，新手根本不知道成没成功；直接告诉他“下次提醒周一上午9点”才行。",
           "platforms": [
             "desktop",
             "mobile"
@@ -5310,7 +5549,13 @@
       "prefix": "TC",
       "source_prompt_zh": "**说法**：别用系统术语。比如写“循环规则”，用户根本看不懂；换成大白话“每周一提醒我”，一下就明白了。",
       "canonical_prompt": "**说法**：别用系统术语。比如写“循环规则”，用户根本看不懂；换成大白话“每周一提醒我”，一下就明白了。",
-      "apple_native_primitives": [],
+      "apple_native_primitives": [
+        "Font.largeTitle",
+        "Font.title",
+        "Font.headline",
+        "Font.subheadline",
+        "Font.body"
+      ],
       "hig_routes": [
         "typography.md",
         "writing.md",
@@ -5331,7 +5576,7 @@
       "platform_variants": {
         "desktop-macos": {
           "id": "TC-001",
-          "name": "零术语人话表达 (Plain-Language Microcopy)",
+          "name": "**说法**：别用系统术语。比如写“循环规则”，用户根本看不懂；换成大白话“每周一提醒我”，一下就明白了。",
           "platforms": [
             "desktop",
             "mobile"
@@ -5365,7 +5610,7 @@
         },
         "mobile-ios": {
           "id": "TC-001",
-          "name": "零术语人话表达 (Plain-Language Microcopy)",
+          "name": "**说法**：别用系统术语。比如写“循环规则”，用户根本看不懂；换成大白话“每周一提醒我”，一下就明白了。",
           "platforms": [
             "desktop",
             "mobile"
@@ -7176,6 +7421,40 @@
       "rating": "unrated",
       "last_used_at": null,
       "usage_history": []
+    },
+    {
+      "id": "MP-010",
+      "name": "流光边框着色器 (Metal Border Beam — ismnoiet/border-beam-ios)",
+      "aliases": [
+        "BorderBeam",
+        "border-beam-ios",
+        "ismnoiet/border-beam-ios",
+        "流光边框",
+        "Metal border beam"
+      ],
+      "category": "core-ui-motion",
+      "platforms": [
+        "desktop",
+        "web",
+        "mobile",
+        "shared"
+      ],
+      "surface_modes": [
+        "Operate",
+        "Persuade",
+        "Experience"
+      ],
+      "motion_tier": "M2",
+      "source_prompt_zh": "参考 ismnoiet/border-beam-ios：为焦点输入框、主操作胶囊或高亮卡片外框绘制单通（single-pass）Metal 着色器无缝流光光束（BorderBeam），支持圆角矩形/胶囊/圆形、深浅双外观与状态驱动渐显渐隐，开启减弱动态效果时回退为静态柔光描边。",
+      "canonical_prompt": "Render a state-driven single-pass Metal shader border beam (ismnoiet/border-beam-ios) around focused inputs, capsules, or hero cards with seam-free SDF glow, Light/Dark polarity, and static beam fallback under Reduce Motion.",
+      "state_machine": "inactive -> active_state_enter -> fade_in_single_pass_beam(angle_t) -> active_state_exit -> fade_out_settle",
+      "web_implementation": "CSS @property conic-gradient mask or WebGL SDF border shader gated to a single focal control with prefers-reduced-motion static border fallback.",
+      "mobile_implementation": "SwiftUI single-pass Metal shader overlay (ismnoiet/border-beam-ios pattern) on RoundedRectangle/Capsule/Circle driven by TimelineView(paused: !active || reduceMotion).",
+      "token_guardrails": "Restrict to 1 focal control per viewport (single_accent 10% budget); zero blur-layer stacking; static border when accessibilityReduceMotion is enabled.",
+      "usage_count": 0,
+      "rating": "unrated",
+      "last_used_at": null,
+      "usage_history": []
     }
   ],
   "tools": [
@@ -7598,6 +7877,151 @@
       "motion_tier": "M4",
       "automation_mode": "human-gui-only",
       "token_integration": "Keeps rough cuts aligned with the Remotion/FFmpeg export contract.",
+      "usage_count": 0,
+      "rating": "unrated",
+      "last_used_at": null,
+      "usage_history": []
+    },
+    {
+      "id": "T-021",
+      "name": "Geist",
+      "aliases": [
+        "Geist Sans",
+        "Geist Mono",
+        "vercel/geist-font",
+        "Google Fonts"
+      ],
+      "category": "typography-foundation",
+      "platforms": [
+        "desktop",
+        "web",
+        "mobile",
+        "shared"
+      ],
+      "surface_modes": [
+        "Operate",
+        "Read",
+        "Persuade",
+        "Experience"
+      ],
+      "motion_tier": "M1",
+      "automation_mode": "direct-code",
+      "token_integration": "Pairs Geist Sans/Mono variable axes (or Google Fonts fallback) with DesignTokens/Basalt tabular-nums and optical tracking.",
+      "usage_count": 0,
+      "rating": "unrated",
+      "last_used_at": null,
+      "usage_history": []
+    },
+    {
+      "id": "T-022",
+      "name": "Timeless",
+      "aliases": [
+        "Timeless Serif",
+        "Saber Editorial Serif",
+        "Google Fonts Editorial"
+      ],
+      "category": "typography-foundation",
+      "platforms": [
+        "desktop",
+        "web",
+        "mobile",
+        "shared"
+      ],
+      "surface_modes": [
+        "Read",
+        "Persuade",
+        "Experience"
+      ],
+      "motion_tier": "M1",
+      "automation_mode": "direct-code",
+      "token_integration": "Maps Saber editorial display serif contrast against neutral #FAF8F5/#0E0D0C canvas tokens while keeping body copy crisp.",
+      "usage_count": 0,
+      "rating": "unrated",
+      "last_used_at": null,
+      "usage_history": []
+    },
+    {
+      "id": "T-023",
+      "name": "Lucide",
+      "aliases": [
+        "lucide.dev",
+        "lucide-icons/lucide",
+        "SF Symbols"
+      ],
+      "category": "iconography-system",
+      "platforms": [
+        "desktop",
+        "web",
+        "mobile",
+        "shared"
+      ],
+      "surface_modes": [
+        "Operate",
+        "Read",
+        "Persuade",
+        "Experience"
+      ],
+      "motion_tier": "M1",
+      "automation_mode": "direct-code",
+      "token_integration": "Locks a single 1.5px stroke icon family on Web/cross-platform (paired with SF Symbols on Apple Native) with 16-28pt + enlarged dual-scale legibility.",
+      "usage_count": 0,
+      "rating": "unrated",
+      "last_used_at": null,
+      "usage_history": []
+    },
+    {
+      "id": "T-024",
+      "name": "Hugeicons",
+      "aliases": [
+        "hugeicons.com",
+        "hugeicons"
+      ],
+      "category": "iconography-system",
+      "platforms": [
+        "desktop",
+        "web",
+        "mobile",
+        "shared"
+      ],
+      "surface_modes": [
+        "Operate",
+        "Read",
+        "Persuade",
+        "Experience"
+      ],
+      "motion_tier": "M1",
+      "automation_mode": "direct-code",
+      "token_integration": "Provides rounded stroke/solid single-family iconography bound to semantic foreground tokens without mixing random icon packs.",
+      "usage_count": 0,
+      "rating": "unrated",
+      "last_used_at": null,
+      "usage_history": []
+    },
+    {
+      "id": "T-025",
+      "name": "recent.design",
+      "aliases": [
+        "recent.design",
+        "awwwards.com",
+        "Pinterest",
+        "Saber Inspiration Portals"
+      ],
+      "category": "inspiration-portal",
+      "platforms": [
+        "desktop",
+        "web",
+        "mobile",
+        "shared"
+      ],
+      "surface_modes": [
+        "Operate",
+        "Read",
+        "Persuade",
+        "Experience"
+      ],
+      "motion_tier": "M1",
+      "automation_mode": "human-gui-only",
+      "token_integration": "Feeds curated iOS/Web product references (recent.design, Awwwards) and cross-domain Ref A/Ref B moodboards (Pinterest) into vault-ingest --measure-palette.",
       "usage_count": 0,
       "rating": "unrated",
       "last_used_at": null,
@@ -8285,6 +8709,121 @@
         "component"
       ],
       "sub_category": "aesthetic-direction-mood"
+    },
+    {
+      "id": "T-022",
+      "name": "Timeless",
+      "aliases": [
+        "Timeless Serif",
+        "Saber Editorial Serif",
+        "Google Fonts Editorial"
+      ],
+      "category": "typography-foundation",
+      "platforms": [
+        "desktop",
+        "web",
+        "mobile",
+        "shared"
+      ],
+      "surface_modes": [
+        "Read",
+        "Persuade",
+        "Experience"
+      ],
+      "motion_tier": "M1",
+      "automation_mode": "direct-code",
+      "token_integration": "Maps Saber editorial display serif contrast against neutral #FAF8F5/#0E0D0C canvas tokens while keeping body copy crisp.",
+      "usage_count": 0,
+      "rating": "unrated",
+      "last_used_at": null,
+      "usage_history": []
+    },
+    {
+      "id": "T-023",
+      "name": "Lucide",
+      "aliases": [
+        "lucide.dev",
+        "lucide-icons/lucide",
+        "SF Symbols"
+      ],
+      "category": "iconography-system",
+      "platforms": [
+        "desktop",
+        "web",
+        "mobile",
+        "shared"
+      ],
+      "surface_modes": [
+        "Operate",
+        "Read",
+        "Persuade",
+        "Experience"
+      ],
+      "motion_tier": "M1",
+      "automation_mode": "direct-code",
+      "token_integration": "Locks a single 1.5px stroke icon family on Web/cross-platform (paired with SF Symbols on Apple Native) with 16-28pt + enlarged dual-scale legibility.",
+      "usage_count": 0,
+      "rating": "unrated",
+      "last_used_at": null,
+      "usage_history": []
+    },
+    {
+      "id": "T-024",
+      "name": "Hugeicons",
+      "aliases": [
+        "hugeicons.com",
+        "hugeicons"
+      ],
+      "category": "iconography-system",
+      "platforms": [
+        "desktop",
+        "web",
+        "mobile",
+        "shared"
+      ],
+      "surface_modes": [
+        "Operate",
+        "Read",
+        "Persuade",
+        "Experience"
+      ],
+      "motion_tier": "M1",
+      "automation_mode": "direct-code",
+      "token_integration": "Provides rounded stroke/solid single-family iconography bound to semantic foreground tokens without mixing random icon packs.",
+      "usage_count": 0,
+      "rating": "unrated",
+      "last_used_at": null,
+      "usage_history": []
+    },
+    {
+      "id": "T-025",
+      "name": "recent.design",
+      "aliases": [
+        "recent.design",
+        "awwwards.com",
+        "Pinterest",
+        "Saber Inspiration Portals"
+      ],
+      "category": "inspiration-portal",
+      "platforms": [
+        "desktop",
+        "web",
+        "mobile",
+        "shared"
+      ],
+      "surface_modes": [
+        "Operate",
+        "Read",
+        "Persuade",
+        "Experience"
+      ],
+      "motion_tier": "M1",
+      "automation_mode": "human-gui-only",
+      "token_integration": "Feeds curated iOS/Web product references (recent.design, Awwwards) and cross-domain Ref A/Ref B moodboards (Pinterest) into vault-ingest --measure-palette.",
+      "usage_count": 0,
+      "rating": "unrated",
+      "last_used_at": null,
+      "usage_history": []
     }
   ],
   "sources": [
@@ -8618,11 +9157,11 @@
       ]
     }
   ],
-  "card_union_count": 40,
+  "card_union_count": 42,
   "card_source_files": [
-    "/Users/lee/Development/user-skills/skills/design-studio/references/vault/desktop-macos.json",
-    "/Users/lee/Development/user-skills/skills/design-studio/references/vault/mobile-ios.json",
-    "/Users/lee/Development/user-skills/skills/design-studio/references/vault/web.json"
+    "/Users/lee/Development/user-skills/skills/design-studio/scripts/data/vault/desktop-macos.json",
+    "/Users/lee/Development/user-skills/skills/design-studio/scripts/data/vault/mobile-ios.json",
+    "/Users/lee/Development/user-skills/skills/design-studio/scripts/data/vault/web.json"
   ],
   "source_inventory_count": 20,
   "source_snapshot": {
@@ -8641,5 +9180,6 @@
       }
     ],
     "boundary": "Top-level tables and Hallmark/Tenfold notes only; no repo README scraping or knowledge-vault reads."
-  }
+  },
+  "updated_at": "2026-12-04T07:10:40.216263+00:00"
 }

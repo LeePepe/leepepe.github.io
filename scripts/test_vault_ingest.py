@@ -201,7 +201,114 @@ _(まだ未使用。試したらここに追記)_
         self.patches[-1].stop()
         with patch.object(vault_ingest, 'sync_design_catalog', return_value=SimpleNamespace(stdout='{"created_cards":[{"id":"IP-999","name":"Undo","source_prompt_zh":"undoable interaction","state_machine":"idle -> commit -> settle"}]}')):
             data=vault_ingest.load(); result=vault_ingest.text_import(args,data)
-        self.assertEqual(result['mode'],'text'); self.assertEqual(data['patterns'][0]['source_prompt_zh'],'undoable interaction'); self.assertEqual(data['patterns'][0]['state_machine'],'idle -> commit -> settle')
+        self.assertEqual(result['mode'],'text'); self.assertFalse(result['deduped']); self.assertEqual(data['patterns'][0]['source_prompt_zh'],'undoable interaction'); self.assertEqual(data['patterns'][0]['state_machine'],'idle -> commit -> settle')
+
+    def test_text_import_supports_created_items_single_pattern_and_idempotent_dedupe(self):
+        self.patches[-1].stop()
+        data = vault_ingest.load()
+        args_pattern = type('Args', (), {'text': 'slide confirm', 'title': 'Slide', 'kind': 'pattern'})()
+        single_payload = json.dumps({
+            'pattern': {
+                'id': 'MP-010',
+                'name': 'Border Beam v1',
+                'source_prompt_zh': 'slide confirm',
+                'state_machine': 'inactive -> active',
+            },
+            'created': True,
+        })
+        with patch.object(vault_ingest, 'sync_design_catalog', return_value=SimpleNamespace(stdout=single_payload)):
+            first = vault_ingest.text_import(args_pattern, data)
+        self.assertEqual(first['id'], 'MP-010')
+        self.assertEqual(first['created_count'], 1)
+        self.assertFalse(first['deduped'])
+        self.assertEqual(len(data['patterns']), 1)
+        self.assertIn('created_at', data['patterns'][0])
+        first_created_at = data['patterns'][0]['created_at']
+
+        items_payload = json.dumps({
+            'created_items': [
+                {
+                    'id': 'MP-010',
+                    'name': 'Border Beam v2',
+                    'category': 'core-ui-motion',
+                    'motion_tier': 'M2',
+                }
+            ]
+        })
+        with patch.object(vault_ingest, 'sync_design_catalog', return_value=SimpleNamespace(stdout=items_payload)):
+            second = vault_ingest.text_import(args_pattern, data)
+        self.assertEqual(second['id'], 'MP-010')
+        self.assertTrue(second['deduped'])
+        self.assertEqual(len(data['patterns']), 1)
+        self.assertEqual(data['patterns'][0]['name'], 'Border Beam v2')
+        self.assertEqual(data['patterns'][0]['created_at'], first_created_at)
+
+    def test_adaptive_default_paths_and_env_overrides(self):
+        override = self.tmp / 'custom_catalog.py'
+        with patch.dict(vault_ingest.os.environ, {'DESIGN_CATALOG': str(override)}):
+            resolved = vault_ingest._resolve_existing_path('DESIGN_CATALOG', [self.tmp / 'fallback.py'])
+            self.assertEqual(resolved, override)
+        first_missing = self.tmp / 'missing.py'
+        second_existing = self.tmp / 'existing.py'
+        second_existing.write_text('# ok\n')
+        with patch.dict(vault_ingest.os.environ, {}, clear=False):
+            vault_ingest.os.environ.pop('TEST_PATH_KEY', None)
+            resolved = vault_ingest._resolve_existing_path('TEST_PATH_KEY', [first_missing, second_existing])
+            self.assertEqual(resolved, second_existing)
+
+    def test_catalog_command_routes_image_text_and_pattern(self):
+        fake=SimpleNamespace(stdout='{}')
+        self.patches[-1].stop()
+        with patch.object(vault_ingest.subprocess, 'run', return_value=fake) as run:
+            vault_ingest.sync_design_catalog(
+                type('Args',(),{'no_vault_write':False,'archetype_ref':'VS-005','kind':'inspiration','text':'annotated note','source_url':'https://recent.design/post/1','ref_role':'composition'})(),
+                image=self.tmp/'x.png',
+            )
+            image_command=run.call_args[0][0]
+            self.assertEqual(run.call_args[1].get('timeout'), 30)
+            self.assertIn('vault-ingest', image_command)
+            self.assertIn('--measure-palette', image_command)
+            self.assertIn('--text', image_command)
+            self.assertIn('annotated note', image_command)
+            self.assertIn('--source-url', image_command)
+            self.assertIn('https://recent.design/post/1', image_command)
+            self.assertIn('--ref-role', image_command)
+            self.assertIn('composition', image_command)
+            vault_ingest.sync_design_catalog(type('Args',(),{'no_vault_write':False,'archetype_ref':None,'kind':'pattern'})(), text='pattern')
+            pattern_command=run.call_args[0][0]
+            self.assertEqual(run.call_args[1].get('timeout'), 30)
+            self.assertIn('ingest', pattern_command)
+            self.assertIn('--text', pattern_command)
+
+    def test_dynamic_vault_counts_and_adapt_demo_portals_discovery(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        import build_site
+        manifest = json.loads((build_site.REPO_ROOT / 'vault/manifest.json').read_text())
+        card_ids = {c['id'] for c in manifest['cards']}
+        pattern_ids = {p['id'] for p in manifest['patterns']}
+        toolchain_ids = {t['id'] for t in manifest['toolchains']}
+        self.assertTrue({'LN-003', 'GM-004'}.issubset(card_ids))
+        self.assertTrue({'IP-008', 'MP-010'}.issubset(pattern_ids))
+        self.assertTrue({'T-022', 'T-023', 'T-024', 'T-025'}.issubset(toolchain_ids))
+
+        root = self.tmp / 'dynamic-site'
+        (root / 'vault').mkdir(parents=True)
+        (root / 'vault/manifest.json').write_text(json.dumps(manifest))
+        for goal in ('custom-goal-alpha', '_ignored-helper'):
+            demo_index = root / 'demos' / goal / 'index.html'
+            demo_index.parent.mkdir(parents=True, exist_ok=True)
+            demo_index.write_text('<!doctype html><html><head><title>Demo</title></head><body><main>hi</main></body></html>')
+        with patch.object(build_site, 'REPO_ROOT', root):
+            build_site.build_vault_page()
+            build_site.adapt_demo_portals()
+        vault_html = (root / 'vault/index.html').read_text()
+        self.assertIn(f'设计灵感与原子规范（{len(manifest["cards"])} 张）', vault_html)
+        self.assertIn(f'动效与交互状态机（{len(manifest["patterns"])} 个）', vault_html)
+        self.assertIn(f'动效工具链（{len(manifest["toolchains"])} 个）', vault_html)
+        self.assertIn(f'工具链 T-001..{len(manifest["toolchains"]):03d}', vault_html)
+        self.assertIn(f'Collected Tools 来源实体（{len(manifest.get("sources", []))} 个）', vault_html)
+        self.assertIn('class="site-header"', (root / 'demos/custom-goal-alpha/index.html').read_text())
+        self.assertNotIn('class="site-header"', (root / 'demos/_ignored-helper/index.html').read_text())
 
     def test_rejects_non_png_jpeg_and_non_publishing_push(self):
         bad=self.tmp/'bad.gif'; bad.write_bytes(b'GIF89a')
@@ -219,19 +326,11 @@ _(まだ未使用。試したらここに追記)_
         with patch.object(vault_ingest.subprocess,'run',return_value=fail):
             with self.assertRaises(SystemExit): vault_ingest.ocr_result(self.tmp/'x.png')
 
-    def test_catalog_command_routes_image_text_and_pattern(self):
-        fake=SimpleNamespace(stdout='{}')
-        self.patches[-1].stop()
-        with patch.object(vault_ingest.subprocess, 'run', return_value=fake) as run:
-            vault_ingest.sync_design_catalog(type('Args',(),{'no_vault_write':False,'archetype_ref':'VS-005','kind':'inspiration'})(), image=self.tmp/'x.png')
-            image_command=run.call_args[0][0]; self.assertIn('vault-ingest', image_command); self.assertIn('--measure-palette', image_command)
-            vault_ingest.sync_design_catalog(type('Args',(),{'no_vault_write':False,'archetype_ref':None,'kind':'pattern'})(), text='pattern')
-            pattern_command=run.call_args[0][0]; self.assertIn('ingest', pattern_command); self.assertIn('--text', pattern_command)
-
     def test_build_hook_is_default_and_skippable(self):
         with patch.object(vault_ingest.subprocess, 'run') as run:
             vault_ingest.maybe_build(type('Args',(),{'no_build':False})())
             run.assert_called_once()
+            self.assertEqual(run.call_args[1].get('timeout'), 30)
         with patch.object(vault_ingest.subprocess, 'run') as run:
             vault_ingest.maybe_build(type('Args',(),{'no_build':True})())
             run.assert_not_called()

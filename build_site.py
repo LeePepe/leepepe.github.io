@@ -8,6 +8,8 @@ Strictly follows the approved prototype in /Volumes/SSD/Development/handoff/blog
   with 首页(/) · 求知(/learn/) · 思考(/thoughts/) · 素材库(/vault/) · Demos(/demos/) · 归档(/archive/) · 标签(/tags/) · 关于(/about/)
 - Demos catalog auto-discovers immediate demos/*/index.html galleries and reads notes only in the browser
   and Light / Dark / System theme toggle
+- Learn publishing overlays learn/articles-manifest.json onto the 23 base articles by slug;
+  reserve concept cards are never bulk-discovered. Lists and standalone post navigation are newest first.
 - Quiet editorial list layout (section.page-intro + .layout > .card.card--flush > ol.post-list + aside.aside)
 - Quiet editorial article layout (.post-layout > article.card.article > .prose + aside.toc)
   with zero Emoji noise and zero nested box-in-box cards.
@@ -18,6 +20,7 @@ from __future__ import annotations
 import html
 import json
 import re
+from copy import deepcopy
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -27,7 +30,16 @@ REPO_ROOT = Path(__file__).resolve().parent
 SERIES_DIR = REPO_ROOT / "series"
 LEARN_DIR = REPO_ROOT / "learn"
 THOUGHTS_DIR = REPO_ROOT / "thoughts"
-VAULT_DIR = Path.home() / "Development" / "Personal" / "knowledge-vault"
+
+
+def resolve_vault_dir(personal_dir: Path | None = None) -> Path:
+    """Prefer knowledge-vault, falling back to knowledge; resolve directory aliases."""
+    personal_dir = personal_dir if personal_dir is not None else Path.home() / "Development" / "Personal"
+    candidates = [personal_dir / name for name in ("knowledge-vault", "knowledge")]
+    return next((path for path in candidates if path.is_dir()), candidates[0]).resolve()
+
+
+VAULT_DIR = resolve_vault_dir()
 VAULT_THOUGHTS_DIR = VAULT_DIR / "thoughts"
 NASM_SYLLABUS_PATH = VAULT_DIR / "nasm-24-syllabus.json"
 SITE_URL = "https://leepepe.github.io"
@@ -392,6 +404,39 @@ LEARN_ARTICLES: list[dict[str, Any]] = [
         "tags": ["SwiftUI", "触觉反馈", "状态机"],
     },
 ]
+
+
+def load_learn_articles(manifest_path: Path | None = None) -> list[dict[str, Any]]:
+    """Overlay the explicit publish manifest by slug, never discover reserve concept cards.
+
+    learn/articles-manifest.json is a JSON array of article metadata. Existing slugs
+    accept partial updates; new slugs need the same required fields as the base list.
+    Omitted base articles remain published, and neither input is mutated.
+    """
+    articles = deepcopy(LEARN_ARTICLES)
+    manifest_path = manifest_path if manifest_path is not None else REPO_ROOT / "learn" / "articles-manifest.json"
+    if not manifest_path.exists():
+        return articles
+    entries = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not isinstance(entries, list):
+        raise ValueError(f"{manifest_path}: expected an array of article metadata")
+    by_slug = {art["slug"]: art for art in articles}
+    required = {"num", "slug", "category", "title", "short_title", "reading_time", "updated", "teaser", "sources", "tags"}
+    for entry in entries:
+        if not isinstance(entry, dict) or not isinstance(entry.get("slug"), str) or not entry["slug"]:
+            raise ValueError(f"{manifest_path}: each article needs a nonempty slug")
+        slug = entry["slug"]
+        article = {**by_slug.get(slug, {}), **entry}
+        missing = required - article.keys()
+        if missing:
+            raise ValueError(f"{manifest_path}: {slug} is missing {', '.join(sorted(missing))}")
+        if slug in by_slug:
+            by_slug[slug].update(entry)
+        else:
+            articles.append(article)
+            by_slug[slug] = article
+    return articles
+
 
 DEFAULT_NASM_SYLLABUS: dict[str, Any] = {
     "series_id": "nasm-fitness-health-24",
@@ -1873,7 +1918,11 @@ def build_post_pages(
     tag_id_map: dict[str, str],
     series_by_id: dict[str, dict[str, Any]] | None = None,
 ) -> None:
-    standalone_items = [it for it in items if not it.get("series_id")]
+    standalone_items = sorted(
+        (it for it in items if not it.get("series_id")),
+        key=lambda it: (it["date"], int(it.get("num", 0))),
+        reverse=True,
+    )
     standalone_idx_map = {it["slug"]: i for i, it in enumerate(standalone_items)}
 
     for item in items:
@@ -1979,12 +2028,12 @@ def build_post_pages(
             if prev_item:
                 nav_cards.append(
                     f'<a class="prev" href="{html.escape(prev_item["url"])}">'
-                    f'<span class="dir">← 上一篇</span><span class="t">{html.escape(prev_item["title"])}</span></a>'
+                    f'<span class="dir">← 上一篇 · 更新</span><span class="t">{html.escape(prev_item["title"])}</span></a>'
                 )
             if next_item:
                 nav_cards.append(
                     f'<a class="next" href="{html.escape(next_item["url"])}">'
-                    f'<span class="dir">下一篇 →</span><span class="t">{html.escape(next_item["title"])}</span></a>'
+                    f'<span class="dir">下一篇 · 更早 →</span><span class="t">{html.escape(next_item["title"])}</span></a>'
                 )
 
         post_nav_html = (
@@ -2409,8 +2458,9 @@ def adapt_demo_portals() -> None:
         source = re.sub(r'<html\b[^>]*>', '<html lang="zh-CN" data-lp-theme="light" data-strata-brand="green" data-strata-material="solid">', source, count=1)
         source = re.sub(r'<link[^>]*href="/assets/(?:colors\.css|strata-theme\.css|blog\.css|vault/portals\.css)"[^>]*>\s*', '', source)
         source = re.sub(r'<script[^>]*src="/assets/theme\.js"[^>]*></script>\s*', '', source)
-        source = re.sub(r'<div class="shell">\s*(<header class="site-header[^"]*">.*?</header>)?\s*</div>', '', source, flags=re.S)
-        source = re.sub(r'<header class="site-header[^"]*">.*?</header>', '', source, flags=re.S)
+        source = re.sub(r'<div class="shell">\s*<header class="site-header[^"]*">.*?</header>\s*</div>\s*', '', source, flags=re.S)
+        source = re.sub(r'<header class="site-header[^"]*">.*?</header>\s*', '', source, flags=re.S)
+        source = re.sub(r'<div class="shell">\s*</div>\s*', '', source)
         source = re.sub(r'(<body\b[^>]*>)\s*', lambda m: m[1] + f'<div class="shell">{header}</div>', source, count=1)
         source = source.replace('</head>', assets + '</head>', 1)
         if goal in ("aidash-cards-redesign", "voxpocket-holistic-redesign"):
@@ -2539,7 +2589,7 @@ def main() -> None:
         for ep in s["episodes"]:
             episode_to_series[ep["slug"]] = (s, ep)
 
-    articles_to_build = list(LEARN_ARTICLES)
+    articles_to_build = load_learn_articles()
     known_slugs = {art["slug"] for art in articles_to_build}
     for s in series_catalog:
         for ep in s["episodes"]:
@@ -2598,7 +2648,11 @@ def main() -> None:
             }
         )
 
-    standalone_learn_items = [it for it in all_learn_items if not it.get("series_id")]
+    standalone_learn_items = sorted(
+        (it for it in all_learn_items if not it.get("series_id")),
+        key=lambda it: (it["date"], int(it["num"])),
+        reverse=True,
+    )
     series_learn_items = [it for it in all_learn_items if it.get("series_id")]
 
     thought_items: list[dict[str, Any]] = []

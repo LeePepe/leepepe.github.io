@@ -133,6 +133,27 @@ def load():
 def save(data):
     MANIFEST.parent.mkdir(parents=True, exist_ok=True); MANIFEST.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
+def _is_valid_duplicate_payload(stdout: str | None) -> bool:
+    if not stdout:
+        return False
+    try:
+        payload = json.loads(stdout)
+    except json.JSONDecodeError:
+        return False
+    if not isinstance(payload, dict):
+        return False
+    if payload.get("created") is False and (
+        isinstance(payload.get("pattern"), dict)
+        or isinstance(payload.get("created_items"), list)
+        or isinstance(payload.get("created_cards"), list)
+        or isinstance(payload.get("duplicate_items"), list)
+    ):
+        return True
+    if isinstance(payload.get("duplicate_items"), list) and payload["duplicate_items"]:
+        return True
+    return False
+
+
 def sync_design_catalog(args, *, image=None, text=None):
     if getattr(args, "no_vault_write", False):
         return None
@@ -164,7 +185,18 @@ def sync_design_catalog(args, *, image=None, text=None):
         ref_role = getattr(args, "ref_role", None)
         if ref_role:
             command += ["--ref-role", str(ref_role)]
-    return subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True, timeout=30)
+    result = subprocess.run(command, cwd=ROOT, check=False, capture_output=True, text=True, timeout=30)
+    returncode = getattr(result, "returncode", 0)
+    if returncode not in (None, 0):
+        if returncode == 2 and _is_valid_duplicate_payload(getattr(result, "stdout", None)):
+            return result
+        raise subprocess.CalledProcessError(
+            returncode,
+            command,
+            output=getattr(result, "stdout", None),
+            stderr=getattr(result, "stderr", None),
+        )
+    return result
 
 def maybe_build(args):
     if not args.no_build:
@@ -253,6 +285,8 @@ def text_import(args, data):
                 break
         if not created and isinstance(payload.get("pattern"), dict):
             created.append(payload["pattern"])
+        if not created and isinstance(payload.get("duplicate_items"), list):
+            created.extend(item for item in payload["duplicate_items"] if isinstance(item, dict) and item.get("id"))
     if not created:
         raise SystemExit("design catalog returned no structured card; refusing TEXT stub")
     target = "patterns" if getattr(args, "kind", None) == "pattern" else "cards"

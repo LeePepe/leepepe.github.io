@@ -243,6 +243,41 @@ _(まだ未使用。試したらここに追記)_
         self.assertEqual(data['patterns'][0]['name'], 'Border Beam v2')
         self.assertEqual(data['patterns'][0]['created_at'], first_created_at)
 
+    def test_sync_design_catalog_allows_exit_code_2_duplicate_payload_and_rejects_errors(self):
+        self.patches[-1].stop()
+        data = vault_ingest.load()
+        data['patterns'].append({
+            'id': 'MP-001',
+            'name': 'Original Peel',
+            'created_at': '2026-11-01T00:00:00+00:00',
+        })
+        args = type('Args', (), {'text': 'corner peel', 'title': 'Peel', 'kind': 'pattern', 'no_vault_write': False})()
+        dup_stdout = json.dumps({
+            'ok': True,
+            'created': False,
+            'id': 'MP-001',
+            'pattern': {
+                'id': 'MP-001',
+                'name': '卡片揭角 (Card Corner Peel)',
+                'category': 'gesture-physical',
+                'motion_tier': 'M2',
+            },
+        })
+        with patch.object(vault_ingest.subprocess, 'run', return_value=SimpleNamespace(returncode=2, stdout=dup_stdout, stderr='')):
+            res = vault_ingest.text_import(args, data)
+        self.assertEqual(res['id'], 'MP-001')
+        self.assertTrue(res['deduped'])
+        self.assertEqual(len(data['patterns']), 1)
+        self.assertEqual(data['patterns'][0]['name'], '卡片揭角 (Card Corner Peel)')
+        self.assertEqual(data['patterns'][0]['created_at'], '2026-11-01T00:00:00+00:00')
+
+        with patch.object(vault_ingest.subprocess, 'run', return_value=SimpleNamespace(returncode=2, stdout='not json error', stderr='bad args')):
+            with self.assertRaises(subprocess.CalledProcessError):
+                vault_ingest.text_import(args, data)
+        with patch.object(vault_ingest.subprocess, 'run', return_value=SimpleNamespace(returncode=1, stdout=dup_stdout, stderr='fatal')):
+            with self.assertRaises(subprocess.CalledProcessError):
+                vault_ingest.text_import(args, data)
+
     def test_adaptive_default_paths_and_env_overrides(self):
         override = self.tmp / 'custom_catalog.py'
         with patch.dict(vault_ingest.os.environ, {'DESIGN_CATALOG': str(override)}):

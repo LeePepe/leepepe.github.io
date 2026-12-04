@@ -15,10 +15,64 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "vault" / "manifest.json"
 SHOTS = ROOT / "assets" / "vault" / "shots"
 COLLECTED = Path(os.environ.get("COLLECTED_TOOLS_DIR", str(Path.home() / "Development/Personal/collected-tools")))
-DESIGN_CATALOG = Path(os.environ.get("DESIGN_CATALOG", str(Path.home() / ".copilot/skills/design-studio/scripts/design_catalog.py")))
-DESIGN_VAULT_DIR = os.environ.get("DESIGN_STUDIO_VAULT_DIR")
-DESIGN_CATALOG_PATH = os.environ.get("DESIGN_CATALOG_PATH", str(Path.home() / ".copilot/skills/design-studio/references/catalog.json"))
-BAMA_MEASURE = Path(os.environ.get("BAMA_MEASURE", str(Path.home() / "Development/Personal/collected-tools/repos/bama/skills/design/design-from-app/scripts/measure.swift")))
+
+
+def _resolve_existing_path(env_key: str, candidates: list[Path]) -> Path:
+    override = os.environ.get(env_key)
+    if override:
+        return Path(override).expanduser()
+    for candidate in candidates:
+        expanded = candidate.expanduser()
+        if expanded.exists():
+            return expanded
+    return candidates[0].expanduser()
+
+
+def _tilde_path(path: Path | str) -> str:
+    text = str(path)
+    home = str(Path.home())
+    if text == home:
+        return "~"
+    if text.startswith(home + "/"):
+        return "~" + text[len(home):]
+    return text
+
+
+DESIGN_CATALOG = _resolve_existing_path(
+    "DESIGN_CATALOG",
+    [
+        Path.home() / ".agents/skills/design-studio/scripts/design_catalog.py",
+        Path.home() / "Development/user-skills/skills/design-studio/scripts/design_catalog.py",
+        Path.home() / ".copilot/skills/design-studio/scripts/design_catalog.py",
+    ],
+)
+DESIGN_VAULT_DIR = os.environ.get("DESIGN_STUDIO_VAULT_DIR") or str(
+    _resolve_existing_path(
+        "DESIGN_STUDIO_VAULT_DIR",
+        [
+            Path.home() / "Development/user-skills/skills/design-studio/scripts/data/vault",
+            Path.home() / ".agents/skills/design-studio/scripts/data/vault",
+            Path.home() / ".copilot/skills/design-studio/references/vault",
+        ],
+    )
+)
+DESIGN_CATALOG_PATH = str(
+    _resolve_existing_path(
+        "DESIGN_CATALOG_PATH",
+        [
+            Path.home() / "Development/user-skills/skills/design-studio/scripts/data/catalog.json",
+            Path.home() / ".agents/skills/design-studio/scripts/data/catalog.json",
+            Path.home() / ".copilot/skills/design-studio/references/catalog.json",
+        ],
+    )
+)
+BAMA_MEASURE = _resolve_existing_path(
+    "BAMA_MEASURE",
+    [
+        Path.home() / "Development/vendor-cache/collected-tools-repos/bama/skills/design/design-from-app/scripts/measure.swift",
+        Path.home() / "Development/Personal/collected-tools/repos/bama/skills/design/design-from-app/scripts/measure.swift",
+    ],
+)
 
 def slugify(value: str) -> str:
     value = re.sub(r"[^\w\-]+", "-", value.lower(), flags=re.UNICODE).strip("-")
@@ -79,6 +133,27 @@ def load():
 def save(data):
     MANIFEST.parent.mkdir(parents=True, exist_ok=True); MANIFEST.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
+def _is_valid_duplicate_payload(stdout: str | None) -> bool:
+    if not stdout:
+        return False
+    try:
+        payload = json.loads(stdout)
+    except json.JSONDecodeError:
+        return False
+    if not isinstance(payload, dict):
+        return False
+    if payload.get("created") is False and (
+        isinstance(payload.get("pattern"), dict)
+        or isinstance(payload.get("created_items"), list)
+        or isinstance(payload.get("created_cards"), list)
+        or isinstance(payload.get("duplicate_items"), list)
+    ):
+        return True
+    if isinstance(payload.get("duplicate_items"), list) and payload["duplicate_items"]:
+        return True
+    return False
+
+
 def sync_design_catalog(args, *, image=None, text=None):
     if getattr(args, "no_vault_write", False):
         return None
@@ -87,19 +162,45 @@ def sync_design_catalog(args, *, image=None, text=None):
     is_pattern = getattr(args, "kind", None) == "pattern" and not image
     command = [sys.executable, str(DESIGN_CATALOG), "ingest" if is_pattern else "vault-ingest", "--no-jev"]
     if DESIGN_VAULT_DIR and not is_pattern:
-        command += ["--vault-dir", DESIGN_VAULT_DIR]
+        command += ["--vault-dir", str(DESIGN_VAULT_DIR)]
     if is_pattern:
-        command += ["--catalog", DESIGN_CATALOG_PATH]
+        command += ["--catalog", str(DESIGN_CATALOG_PATH)]
     if image:
         command += ["--image", str(image), "--measure-palette"]
         if getattr(args, "archetype_ref", None): command += ["--archetype-ref", args.archetype_ref]
+        extra_text = text if text is not None else getattr(args, "text", None)
+        if extra_text:
+            command += ["--text", str(extra_text)]
     else:
         command += ["--text", text or ""]
-    return subprocess.run(command, cwd=ROOT, check=True, capture_output=True, text=True)
+    if not is_pattern:
+        source_url = getattr(args, "source_url", None) or getattr(args, "url", None)
+        if source_url:
+            if isinstance(source_url, (list, tuple)):
+                for u in source_url:
+                    if u:
+                        command += ["--source-url", str(u)]
+            else:
+                command += ["--source-url", str(source_url)]
+        ref_role = getattr(args, "ref_role", None)
+        if ref_role:
+            command += ["--ref-role", str(ref_role)]
+    result = subprocess.run(command, cwd=ROOT, check=False, capture_output=True, text=True, timeout=30)
+    returncode = getattr(result, "returncode", 0)
+    if returncode not in (None, 0):
+        if returncode == 2 and _is_valid_duplicate_payload(getattr(result, "stdout", None)):
+            return result
+        raise subprocess.CalledProcessError(
+            returncode,
+            command,
+            output=getattr(result, "stdout", None),
+            stderr=getattr(result, "stderr", None),
+        )
+    return result
 
 def maybe_build(args):
     if not args.no_build:
-        subprocess.run([sys.executable, str(ROOT / "build_site.py")], cwd=ROOT, check=True)
+        subprocess.run([sys.executable, str(ROOT / "build_site.py")], cwd=ROOT, check=True, timeout=30)
 
 def publishing_branch():
     branch=subprocess.check_output(["git","branch","--show-current"], cwd=ROOT, text=True).strip()
@@ -168,17 +269,165 @@ def url_import(args, data):
     return {"mode":"url", "url":canonical, "deduped": bool(existing)}
 
 def text_import(args, data):
-    result=sync_design_catalog(args, text=args.text)
-    payload={}
+    result = sync_design_catalog(args, text=args.text)
+    payload = {}
     if result and result.stdout:
-        try: payload=json.loads(result.stdout)
-        except json.JSONDecodeError as exc: raise SystemExit(f"design catalog returned invalid JSON: {exc}") from exc
-    created=payload.get("created_cards", []) if payload else []
-    if not created: raise SystemExit("design catalog returned no structured card; refusing TEXT stub")
-    target = "patterns" if args.kind == "pattern" else "cards"
+        try:
+            payload = json.loads(result.stdout)
+        except json.JSONDecodeError as exc:
+            raise SystemExit(f"design catalog returned invalid JSON: {exc}") from exc
+    created = []
+    if isinstance(payload, dict):
+        for key in ("created_cards", "created_items"):
+            items = payload.get(key)
+            if isinstance(items, list) and items:
+                created.extend(item for item in items if isinstance(item, dict))
+                break
+        if not created and isinstance(payload.get("pattern"), dict):
+            created.append(payload["pattern"])
+        if not created and isinstance(payload.get("duplicate_items"), list):
+            created.extend(item for item in payload["duplicate_items"] if isinstance(item, dict) and item.get("id"))
+    if not created:
+        raise SystemExit("design catalog returned no structured card; refusing TEXT stub")
+    target = "patterns" if getattr(args, "kind", None) == "pattern" else "cards"
+    bucket = data.setdefault(target, [])
+    deduped = False
+    now_iso = datetime.now(timezone.utc).isoformat()
     for entry in created:
-        entry["created_at"]=datetime.now(timezone.utc).isoformat(); data.setdefault(target, []).append(entry)
-    return {"mode":"text", "id":created[0].get("id"), "created_count":len(created), "route_stage":payload.get("route_stage")}
+        entry = dict(entry)
+        entry_id = entry.get("id")
+        existing_idx = next((idx for idx, existing in enumerate(bucket) if existing.get("id") and existing.get("id") == entry_id), None)
+        if existing_idx is not None:
+            merged = dict(bucket[existing_idx])
+            merged.update(entry)
+            merged.setdefault("created_at", now_iso)
+            bucket[existing_idx] = merged
+            deduped = True
+        else:
+            entry.setdefault("created_at", now_iso)
+            bucket.append(entry)
+    return {
+        "mode": "text",
+        "id": created[0].get("id"),
+        "created_count": len(created),
+        "deduped": deduped,
+        "route_stage": payload.get("route_stage"),
+    }
+
+
+def sync_authoritative_vault(data, vault_dir: Path | None = None, catalog_path: Path | None = None):
+    vault_root = Path(vault_dir or DESIGN_VAULT_DIR).expanduser()
+    cat_file = Path(catalog_path or DESIGN_CATALOG_PATH).expanduser()
+    from vault_components import normalize_title
+
+    platform_files = ("desktop-macos", "mobile-ios", "web")
+    union_cards: dict[str, dict] = {}
+    existing_cards = {card["id"]: card for card in data.get("cards", []) if isinstance(card, dict) and card.get("id")}
+
+    for plat_name in platform_files:
+        vpath = vault_root / f"{plat_name}.json"
+        if not vpath.is_file():
+            continue
+        vdata = json.loads(vpath.read_text(encoding="utf-8"))
+        for raw_item in vdata.get("inspirations", []):
+            if not isinstance(raw_item, dict) or not raw_item.get("id"):
+                continue
+            cid = raw_item["id"]
+            item = normalize_title(dict(raw_item))
+            if cid not in union_cards:
+                base = dict(existing_cards.get(cid, {}))
+                base.update(item)
+                base["source_platforms"] = [plat_name]
+                base["platform_variants"] = {plat_name: dict(raw_item)}
+                base["standard_variants"] = {}
+                union_cards[cid] = base
+            else:
+                if plat_name not in union_cards[cid]["source_platforms"]:
+                    union_cards[cid]["source_platforms"].append(plat_name)
+                union_cards[cid]["platform_variants"][plat_name] = dict(raw_item)
+            union_cards[cid]["standard_variants"][plat_name] = {
+                "desktop_macos_implementation": raw_item.get("desktop_macos_implementation"),
+                "mobile_ios_implementation": raw_item.get("mobile_ios_implementation"),
+                "web_implementation": raw_item.get("web_implementation"),
+                "native_guardrails": raw_item.get("native_guardrails"),
+                "token_guardrails": raw_item.get("token_guardrails"),
+            }
+
+    for cid, entry in existing_cards.items():
+        if cid not in union_cards:
+            union_cards[cid] = dict(entry)
+
+    for cid, entry in union_cards.items():
+        if "semantic_palette" not in entry:
+            text_blob = json.dumps(entry, ensure_ascii=False)
+            hexes = list(dict.fromkeys(h.upper() for h in re.findall(r"#[0-9A-Fa-f]{6}", text_blob)))
+            entry["semantic_palette"] = [{"hex": h, "role": f"source color {i}"} for i, h in enumerate(hexes, 1)]
+        if "apple_native_primitives" not in entry:
+            entry["apple_native_primitives"] = list(
+                dict.fromkeys(
+                    re.findall(
+                        r"\b(?:SwiftUI|UIKit|AppKit|GlassEffectContainer|DragGesture|Canvas|CSS|Web)\b",
+                        json.dumps(entry, ensure_ascii=False),
+                    )
+                )
+            )
+
+    if union_cards:
+        data["cards"] = [union_cards[key] for key in sorted(union_cards)]
+        data["card_union_count"] = len(data["cards"])
+        data["card_source_files"] = [_tilde_path(vault_root / f"{plat}.json") for plat in platform_files if (vault_root / f"{plat}.json").is_file()]
+        if isinstance(data.get("provenance"), dict):
+            data["provenance"]["design_catalog"] = _tilde_path(vault_root / "desktop-macos.json")
+            data["provenance"]["motion_catalog"] = _tilde_path(cat_file)
+
+    if cat_file.is_file():
+        cat = json.loads(cat_file.read_text(encoding="utf-8"))
+        existing_patterns = {p["id"]: p for p in data.get("patterns", []) if isinstance(p, dict) and p.get("id")}
+        merged_patterns = []
+        seen_pids = set()
+        for pat in cat.get("patterns", []):
+            if not isinstance(pat, dict) or not pat.get("id"):
+                continue
+            pid = pat["id"]
+            seen_pids.add(pid)
+            base_pat = dict(existing_patterns.get(pid, {}))
+            base_pat.update(pat)
+            merged_patterns.append(normalize_title(base_pat))
+        for pid, pat in existing_patterns.items():
+            if pid not in seen_pids:
+                merged_patterns.append(normalize_title(dict(pat)))
+        data["patterns"] = merged_patterns
+
+        existing_tools = {t["id"]: t for t in data.get("tools", []) if isinstance(t, dict) and t.get("id")}
+        existing_toolchains = {t["id"]: t for t in data.get("toolchains", []) if isinstance(t, dict) and t.get("id")}
+        merged_tools = []
+        merged_toolchains = []
+        seen_tids = set()
+        for tool in cat.get("tools", []):
+            if not isinstance(tool, dict) or not tool.get("id"):
+                continue
+            tid = tool["id"]
+            seen_tids.add(tid)
+            t_entry = dict(existing_tools.get(tid, {}))
+            t_entry.update(tool)
+            merged_tools.append(t_entry)
+            if tid in existing_toolchains:
+                tc_entry = dict(existing_toolchains[tid])
+            else:
+                tc_entry = dict(tool)
+            merged_toolchains.append(tc_entry)
+        for tid, tc in existing_toolchains.items():
+            if tid not in seen_tids:
+                merged_toolchains.append(dict(tc))
+        data["tools"] = merged_tools
+        data["toolchains"] = merged_toolchains
+
+    return {
+        "mode": "sync-vault",
+        "card_count": len(data.get("cards", [])),
+        "pattern_count": len(data.get("patterns", [])),
+        "toolchain_count": len(data.get("toolchains", [])),
+    }
 
 def source_prose(value: str) -> str:
     value = re.sub(r"<br\s*/?>", "\n", value, flags=re.I)
@@ -306,24 +555,24 @@ def commit_changes():
     paths = sorted(path for path in allowed & set(changed + untracked) if (ROOT / path).is_file())
     if not paths:
         raise SystemExit("no importer/build changes to commit")
-    subprocess.run(["git", "add", "--", *paths], cwd=ROOT, check=True)
-    subprocess.run(["git", "commit", "-m", "chore: ingest asset vault item", "-m", "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"], cwd=ROOT, check=True)
+    subprocess.run(["git", "add", "--", *paths], cwd=ROOT, check=True, timeout=30)
+    subprocess.run(["git", "commit", "-m", "chore: ingest asset vault item", "-m", "Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"], cwd=ROOT, check=True, timeout=30)
 
 
 def main():
-    p=argparse.ArgumentParser(); group=p.add_mutually_exclusive_group(); group.add_argument("--image"); group.add_argument("--url"); group.add_argument("--refresh-sources", action="store_true", help="refresh the offline source snapshot from top-level collected-tools tables/notes (read-only)")
-    p.add_argument("--title"); p.add_argument("--text", dest="text", default=None); p.add_argument("--kind", choices=["tool","inspiration","vault","pattern"], default="inspiration"); p.add_argument("--archetype-ref"); p.add_argument("--platform", default=""); p.add_argument("--measure-palette", dest="measure_palette", action="store_true", default=True); p.add_argument("--no-measure-palette", dest="measure_palette", action="store_false"); p.add_argument("--no-vault-write", action="store_true"); p.add_argument("--no-build", action="store_true"); p.add_argument("--commit", action="store_true"); p.add_argument("--push", action="store_true")
+    p=argparse.ArgumentParser(); group=p.add_mutually_exclusive_group(); group.add_argument("--image"); group.add_argument("--url"); group.add_argument("--refresh-sources", action="store_true", help="refresh the offline source snapshot from top-level collected-tools tables/notes (read-only)"); group.add_argument("--sync-vault", action="store_true", help="sync authoritative design-studio vault cards, patterns, and toolchains into manifest.json")
+    p.add_argument("--title"); p.add_argument("--text", dest="text", default=None); p.add_argument("--kind", choices=["tool","inspiration","vault","pattern"], default="inspiration"); p.add_argument("--archetype-ref"); p.add_argument("--source-url", dest="source_url", default=None); p.add_argument("--ref-role", dest="ref_role", default=None); p.add_argument("--platform", default=""); p.add_argument("--measure-palette", dest="measure_palette", action="store_true", default=True); p.add_argument("--no-measure-palette", dest="measure_palette", action="store_false"); p.add_argument("--no-vault-write", action="store_true"); p.add_argument("--no-build", action="store_true"); p.add_argument("--commit", action="store_true"); p.add_argument("--push", action="store_true")
     args=p.parse_args()
-    if not args.image and not args.url and not args.text and not args.refresh_sources: p.error("one of --image, --url, --text, or --refresh-sources is required")
-    if args.refresh_sources and args.text: p.error("--refresh-sources cannot be combined with --text")
+    if not args.image and not args.url and not args.text and not args.refresh_sources and not args.sync_vault: p.error("one of --image, --url, --text, --refresh-sources, or --sync-vault is required")
+    if (args.refresh_sources or args.sync_vault) and args.text: p.error("--refresh-sources/--sync-vault cannot be combined with --text")
     data=load()
-    result=refresh_source_snapshot(data, COLLECTED) if args.refresh_sources else image_import(args,data) if args.image else url_import(args,data) if args.url else text_import(args,data)
+    result=refresh_source_snapshot(data, COLLECTED) if args.refresh_sources else sync_authoritative_vault(data) if args.sync_vault else image_import(args,data) if args.image else url_import(args,data) if args.url else text_import(args,data)
     if not args.refresh_sources:
         data["updated_at"] = datetime.now(timezone.utc).isoformat()
     save(data); maybe_build(args)
     if args.commit:
         commit_changes()
     if args.push:
-        publishing_branch(); subprocess.run(["git","push","origin","master"], cwd=ROOT, check=True)
+        publishing_branch(); subprocess.run(["git","push","origin","master"], cwd=ROOT, check=True, timeout=30)
     print(json.dumps(result, ensure_ascii=False))
 if __name__ == "__main__": main()

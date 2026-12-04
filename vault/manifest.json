@@ -2,8 +2,8 @@
   "schema_version": 1,
   "generated_at": "2026-11-14T09:09:36+08:00",
   "provenance": {
-    "design_catalog": "/Users/lee/Development/user-skills/skills/design-studio/scripts/data/vault/desktop-macos.json",
-    "motion_catalog": "/Users/lee/Development/user-skills/skills/design-studio/scripts/data/catalog.json",
+    "design_catalog": "~/Development/user-skills/skills/design-studio/scripts/data/vault/desktop-macos.json",
+    "motion_catalog": "~/Development/user-skills/skills/design-studio/scripts/data/catalog.json",
     "screenshots": "approved handoff source paths; committed snapshots"
   },
   "screenshots": [],
@@ -9159,9 +9159,9 @@
   ],
   "card_union_count": 42,
   "card_source_files": [
-    "/Users/lee/Development/user-skills/skills/design-studio/scripts/data/vault/desktop-macos.json",
-    "/Users/lee/Development/user-skills/skills/design-studio/scripts/data/vault/mobile-ios.json",
-    "/Users/lee/Development/user-skills/skills/design-studio/scripts/data/vault/web.json"
+    "~/Development/user-skills/skills/design-studio/scripts/data/vault/desktop-macos.json",
+    "~/Development/user-skills/skills/design-studio/scripts/data/vault/mobile-ios.json",
+    "~/Development/user-skills/skills/design-studio/scripts/data/vault/web.json"
   ],
   "source_inventory_count": 20,
   "source_snapshot": {
@@ -9181,5 +9181,5 @@
     ],
     "boundary": "Top-level tables and Hallmark/Tenfold notes only; no repo README scraping or knowledge-vault reads."
   },
-  "updated_at": "2026-12-04T07:10:40.216263+00:00"
+  "updated_at": "2026-12-04T07:17:04.615579+00:00"
 }

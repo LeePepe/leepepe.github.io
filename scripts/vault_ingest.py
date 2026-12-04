@@ -28,11 +28,21 @@ def _resolve_existing_path(env_key: str, candidates: list[Path]) -> Path:
     return candidates[0].expanduser()
 
 
+def _tilde_path(path: Path | str) -> str:
+    text = str(path)
+    home = str(Path.home())
+    if text == home:
+        return "~"
+    if text.startswith(home + "/"):
+        return "~" + text[len(home):]
+    return text
+
+
 DESIGN_CATALOG = _resolve_existing_path(
     "DESIGN_CATALOG",
     [
         Path.home() / ".agents/skills/design-studio/scripts/design_catalog.py",
-        Path("/Users/lee/Development/user-skills/skills/design-studio/scripts/design_catalog.py"),
+        Path.home() / "Development/user-skills/skills/design-studio/scripts/design_catalog.py",
         Path.home() / ".copilot/skills/design-studio/scripts/design_catalog.py",
     ],
 )
@@ -40,7 +50,7 @@ DESIGN_VAULT_DIR = os.environ.get("DESIGN_STUDIO_VAULT_DIR") or str(
     _resolve_existing_path(
         "DESIGN_STUDIO_VAULT_DIR",
         [
-            Path("/Users/lee/Development/user-skills/skills/design-studio/scripts/data/vault"),
+            Path.home() / "Development/user-skills/skills/design-studio/scripts/data/vault",
             Path.home() / ".agents/skills/design-studio/scripts/data/vault",
             Path.home() / ".copilot/skills/design-studio/references/vault",
         ],
@@ -50,7 +60,7 @@ DESIGN_CATALOG_PATH = str(
     _resolve_existing_path(
         "DESIGN_CATALOG_PATH",
         [
-            Path("/Users/lee/Development/user-skills/skills/design-studio/scripts/data/catalog.json"),
+            Path.home() / "Development/user-skills/skills/design-studio/scripts/data/catalog.json",
             Path.home() / ".agents/skills/design-studio/scripts/data/catalog.json",
             Path.home() / ".copilot/skills/design-studio/references/catalog.json",
         ],
@@ -331,10 +341,10 @@ def sync_authoritative_vault(data, vault_dir: Path | None = None, catalog_path: 
     if union_cards:
         data["cards"] = [union_cards[key] for key in sorted(union_cards)]
         data["card_union_count"] = len(data["cards"])
-        data["card_source_files"] = [str(vault_root / f"{plat}.json") for plat in platform_files if (vault_root / f"{plat}.json").is_file()]
+        data["card_source_files"] = [_tilde_path(vault_root / f"{plat}.json") for plat in platform_files if (vault_root / f"{plat}.json").is_file()]
         if isinstance(data.get("provenance"), dict):
-            data["provenance"]["design_catalog"] = str(vault_root / "desktop-macos.json")
-            data["provenance"]["motion_catalog"] = str(cat_file)
+            data["provenance"]["design_catalog"] = _tilde_path(vault_root / "desktop-macos.json")
+            data["provenance"]["motion_catalog"] = _tilde_path(cat_file)
 
     if cat_file.is_file():
         cat = json.loads(cat_file.read_text(encoding="utf-8"))
